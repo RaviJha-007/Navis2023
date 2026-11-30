@@ -351,7 +351,7 @@
 				"     ),",
 				"     skipDuplicateMapInputs: true,",
 				"     skipDuplicateMapOutputs: true) ~> select5",
-				"derivedColumn8 filter(not(isNull(Block_Id)) && Block_Id!=\"\") ~> filter4",
+				"derivedColumn8 filter(((Lane_Id >='C' && Lane_Id<='I') && in([\"1\",\"2\",\"3\"], Lane_Number)) && not(in([\"3G\",\"3H\",\"3I\"],Block_Id))) ~> filter4",
 				"AlterRow3 sink(allowSchemaDrift: true,",
 				"     validateSchema: false,",
 				"     format: 'delta',",
