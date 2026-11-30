@@ -1,5 +1,5 @@
 {
-	"name": "shift_rtg_productivity_TeconRG",
+	"name": "shift_lane_rtg_productivity_TeconRG",
 	"properties": {
 		"type": "MappingDataFlow",
 		"typeProperties": {
