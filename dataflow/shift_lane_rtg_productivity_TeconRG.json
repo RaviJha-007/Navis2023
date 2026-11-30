@@ -561,7 +561,7 @@
 				"     multiple: true,",
 				"     broadcast: 'auto')~> lookup1",
 				"lookup1 alterRow(upsertIf(true())) ~> alterRow4",
-				"derivedColumn7 filter(not(isNull(Block_Id)) && Block_Id!=\"\") ~> filter4",
+				"derivedColumn7 filter(((Lane_Id >='C' && Lane_Id<='I') && in([\"1\",\"2\",\"3\"], Lane_Number)) && not(in([\"3G\",\"3H\",\"3I\"],Block_Id))) ~> filter4",
 				"filter4 aggregate(groupBy(Year,",
 				"          Month,",
 				"          Week,",
