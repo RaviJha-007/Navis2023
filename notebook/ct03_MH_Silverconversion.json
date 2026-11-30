@@ -1,6 +1,9 @@
 {
 	"name": "ct03_MH_Silverconversion",
 	"properties": {
+		"folder": {
+			"name": "Adani-CT03, CT04"
+		},
 		"nbformat": 4,
 		"nbformat_minor": 2,
 		"bigDataPool": {
@@ -17,7 +20,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "c0699bae-befb-4173-b3fd-f0c74768a243"
+				"spark.autotune.trackingId": "80513ae9-bf2c-4191-b013-eda07a7f46b1"
 			}
 		},
 		"metadata": {
