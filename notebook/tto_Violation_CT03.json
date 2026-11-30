@@ -1,6 +1,9 @@
 {
 	"name": "tto_Violation_CT03",
 	"properties": {
+		"folder": {
+			"name": "Adani-CT03, CT04"
+		},
 		"nbformat": 4,
 		"nbformat_minor": 2,
 		"bigDataPool": {
@@ -17,7 +20,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "e897f515-9e1a-4609-9b1f-84eab24048a0"
+				"spark.autotune.trackingId": "f6622b56-647d-4b38-8f19-4b0f1589b411"
 			}
 		},
 		"metadata": {
