@@ -1,6 +1,9 @@
 {
 	"name": "MoveHistory_Silver_CT03",
 	"properties": {
+		"folder": {
+			"name": "Adani-CT03, CT04"
+		},
 		"nbformat": 4,
 		"nbformat_minor": 2,
 		"bigDataPool": {
@@ -17,7 +20,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "2d76cff6-92ce-488b-a182-87913b39d006"
+				"spark.autotune.trackingId": "bd24526d-3d41-4654-8bc7-1c966a56f246"
 			}
 		},
 		"metadata": {
