@@ -56,7 +56,11 @@
 						"referenceName": "tto_Violation_CT04",
 						"type": "NotebookReference"
 					},
-					"snapshot": true
+					"snapshot": true,
+					"sparkPool": {
+						"referenceName": "pbixpool",
+						"type": "BigDataPoolReference"
+					}
 				}
 			},
 			{
