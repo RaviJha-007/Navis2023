@@ -17,7 +17,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "2e2414fc-6748-46f4-8b3d-7ec92da0aefb"
+				"spark.autotune.trackingId": "7afd5a07-1167-4270-83b3-d66d30fdd9f9"
 			}
 		},
 		"metadata": {
@@ -95,7 +95,7 @@
 					"print(f\"TS formats: {TS_FORMATS}\")\n",
 					""
 				],
-				"execution_count": 1
+				"execution_count": 3
 			},
 			{
 				"cell_type": "code",
@@ -107,7 +107,7 @@
 					"    StringType, ShortType, IntegerType,\n",
 					")"
 				],
-				"execution_count": 2
+				"execution_count": 4
 			},
 			{
 				"cell_type": "code",
@@ -133,16 +133,16 @@
 					"    }\n",
 					"\n",
 					"TERMINAL_PARSERS = {\n",
-					"    \"CT03\": _make_parser(\"CT03\"),\n",
+					"    \"CT04\": _make_parser(\"CT04\"),\n",
 					"    # \"XYZ\": _make_parser(\"XYZ\"),                        # numeric tier\n",
 					"    # \"MFT\": {... alpha-tier pattern, see old notebook},  # alpha tier\n",
 					"}\n",
-					"DEFAULT_PARSER = \"CT03\"\n",
+					"DEFAULT_PARSER = \"CT04\"\n",
 					"\n",
 					"# First letter of a position name -> location type (V / T inferred from sample data)\n",
 					"POSITION_PREFIX_TYPE = {\"Y\": \"YARD\", \"V\": \"VESSEL\", \"T\": \"TRUCK\"}"
 				],
-				"execution_count": 3
+				"execution_count": 5
 			},
 			{
 				"cell_type": "code",
@@ -207,7 +207,7 @@
 					"def parse_position_udf(pos):\n",
 					"    return _parse(pos)"
 				],
-				"execution_count": 4
+				"execution_count": 6
 			},
 			{
 				"cell_type": "code",
