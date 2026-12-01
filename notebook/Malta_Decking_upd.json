@@ -17,7 +17,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "32f6b789-c545-4452-a697-4376f6e6971e"
+				"spark.autotune.trackingId": "94552770-abac-463b-89e0-40d46b6faf3d"
 			}
 		},
 		"metadata": {
@@ -85,7 +85,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 10
+				"execution_count": 18
 			},
 			{
 				"cell_type": "code",
@@ -105,7 +105,7 @@
 					"MOVE_VESSELVISIT  = \"Carrier_Visit_Key\"\n",
 					"MOVE_SERVICE_ID  = \"Carrier_Service\""
 				],
-				"execution_count": 2
+				"execution_count": 19
 			},
 			{
 				"cell_type": "code",
@@ -125,7 +125,7 @@
 					")\n",
 					""
 				],
-				"execution_count": 3
+				"execution_count": 20
 			},
 			{
 				"cell_type": "code",
@@ -138,7 +138,7 @@
 					")\n",
 					""
 				],
-				"execution_count": 4
+				"execution_count": 21
 			},
 			{
 				"cell_type": "code",
@@ -157,7 +157,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 5
+				"execution_count": 22
 			},
 			{
 				"cell_type": "code",
@@ -177,7 +177,7 @@
 					"df_best_match = df_ranked.filter(F.col(\"_move_rank\") == 1)\n",
 					""
 				],
-				"execution_count": 6
+				"execution_count": 23
 			},
 			{
 				"cell_type": "code",
@@ -203,7 +203,7 @@
 					"df_result.show(10, truncate=False)\n",
 					""
 				],
-				"execution_count": 7
+				"execution_count": 24
 			},
 			{
 				"cell_type": "code",
@@ -216,7 +216,7 @@
 					"\n",
 					"print(f\"✅ Written to Delta: {output_path}\")"
 				],
-				"execution_count": 8
+				"execution_count": 25
 			}
 		]
 	}
