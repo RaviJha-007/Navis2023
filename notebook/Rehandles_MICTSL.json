@@ -17,7 +17,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "bb3377cb-4c55-4ab0-97cf-ea2834385a83"
+				"spark.autotune.trackingId": "9fa0b5a3-e82d-4e3f-8a67-5cfdf17cb38e"
 			}
 		},
 		"metadata": {
@@ -77,7 +77,7 @@
 					"TABLE_LOADS  = f\"{DB}.rehandle_loads_mictsl\"\n",
 					"TABLE_SHIFTS = f\"{DB}.rehandle_shifts_mictsl\"\n",
 					"\n",
-					"# MOVES_FROM_DATE     = \"2026-10-01\"   # loads with t_put on/after this date\n",
+					"MOVES_FROM_DATE     = None        #\"2026-10-01\"   # loads with t_put on/after this date\n",
 					"THRESHOLD_SECONDS   = 7200           # shift must be < 2 h before the load leaves the yard\n",
 					"WEIGHT_THRESHOLD_KG = 2000.0\n",
 					"\n",
@@ -94,7 +94,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 31
+				"execution_count": 4
 			},
 			{
 				"cell_type": "code",
@@ -131,7 +131,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 32
+				"execution_count": 5
 			},
 			{
 				"cell_type": "code",
@@ -143,7 +143,13 @@
 					"# CELL 3 — Read Silver, prepare loads and shifts\n",
 					"# ============================================================\n",
 					"\n",
-					"from_ts = F.lit(MOVES_FROM_DATE).cast(\"timestamp\")\n",
+					"if MOVES_FROM_DATE:\n",
+					"    from_ts     = F.lit(MOVES_FROM_DATE).cast(\"timestamp\")\n",
+					"    in_period   = lambda c: F.col(c) >= from_ts\n",
+					"    in_lookback = lambda c: F.col(c) >= from_ts - WINDOW_INTERVAL\n",
+					"else:\n",
+					"    in_period = in_lookback = lambda c: F.lit(True)\n",
+					"\n",
 					"\n",
 					"base = (\n",
 					"    spark.read.format(\"delta\").load(SILVER_MOVES)\n",
@@ -157,7 +163,7 @@
 					"                  F.concat_ws(\"-\", b, y, r))\n",
 					"\n",
 					"# ── Loads + the time the unit arrived in the slot it is loaded from ──────────\n",
-					"load_filter = (F.col(\"move_kind\") == LOAD_KIND) & (F.col(\"t_put\") >= from_ts)\n",
+					"load_filter = (F.col(\"move_kind\") == LOAD_KIND) & in_period(\"t_put\")\n",
 					"load_units  = base.filter(load_filter).select(\"unit_visit_gkey\").distinct()\n",
 					"w_unit      = Window.partitionBy(\"unit_visit_gkey\").orderBy(\"t_put\", \"mve_gkey\")\n",
 					"\n",
@@ -195,8 +201,7 @@
 					"\n",
 					"# ── Shifts (read THRESHOLD earlier so the first loads of the period are complete) ──\n",
 					"shifts = (\n",
-					"    base.filter(F.col(\"move_kind\").isin(SHIFT_KINDS)\n",
-					"                & (F.col(\"t_put\") >= from_ts - WINDOW_INTERVAL))\n",
+					"    base.filter(F.col(\"move_kind\").isin(SHIFT_KINDS) & in_lookback(\"t_put\"))\n",
 					"    .select(\n",
 					"        F.col(\"mve_gkey\").alias(\"mve_gkey_shift\"),\n",
 					"        F.col(\"unit_visit_gkey\").alias(\"shift_unit_visit_gkey\"),\n",
@@ -224,7 +229,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 33
+				"execution_count": 6
 			},
 			{
 				"cell_type": "code",
@@ -302,7 +307,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 34
+				"execution_count": 7
 			},
 			{
 				"cell_type": "code",
@@ -366,7 +371,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 35
+				"execution_count": 8
 			},
 			{
 				"cell_type": "code",
@@ -404,14 +409,14 @@
 					"df_shifts = (\n",
 					"    shifts.join(assigned.select(\"mve_gkey_shift\", *load_side_cols), \"mve_gkey_shift\", \"left\")\n",
 					"    .withColumn(\"is_load_rehandle\", F.col(\"mve_gkey_load\").isNotNull())\n",
-					"    .filter((F.col(\"shift_time\") >= from_ts) | F.col(\"is_load_rehandle\"))\n",
+					"    .filter(in_period(\"shift_time\") | F.col(\"is_load_rehandle\"))\n",
 					"    .persist()\n",
 					")\n",
 					"\n",
 					"\n",
 					""
 				],
-				"execution_count": 36
+				"execution_count": 9
 			},
 			{
 				"cell_type": "code",
@@ -451,7 +456,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 37
+				"execution_count": 10
 			},
 			{
 				"cell_type": "code",
@@ -481,7 +486,7 @@
 					"\n",
 					""
 				],
-				"execution_count": 38
+				"execution_count": 11
 			},
 			{
 				"cell_type": "code",
@@ -526,7 +531,73 @@
 					"    df.unpersist()\n",
 					""
 				],
-				"execution_count": 39
+				"execution_count": 12
+			},
+			{
+				"cell_type": "code",
+				"metadata": {
+					"collapsed": false
+				},
+				"source": [
+					"W = F.expr(f\"INTERVAL {THRESHOLD_SECONDS} SECONDS\")\n",
+					"\n",
+					"mv = base.select(\"mve_gkey\", \"unit_visit_gkey\", \"move_kind\", \"from_position_name\", \"t_put\", \"t_fetch\",\n",
+					"                 F.col(\"fm_yard_block\").alias(\"blk\"), F.col(\"fm_yard_bay\").alias(\"bay\"),\n",
+					"                 F.col(\"fm_yard_row\").alias(\"row\"), F.col(\"fm_yard_tier\").alias(\"tier\"))\n",
+					"\n",
+					"L = mv.filter(F.col(\"move_kind\") == LOAD_KIND).select(\n",
+					"    F.col(\"mve_gkey\").alias(\"lg\"), F.col(\"unit_visit_gkey\").alias(\"luv\"), \"blk\", \"bay\",\n",
+					"    F.col(\"row\").alias(\"lrow\"), F.col(\"tier\").alias(\"ltier\"), F.col(\"from_position_name\").alias(\"lpos\"),\n",
+					"    F.col(\"t_put\").alias(\"lput\"), F.least(\"t_fetch\", \"t_put\").alias(\"llift\"))\n",
+					"\n",
+					"S = mv.filter(F.col(\"move_kind\").isin(SHIFT_KINDS)).select(\n",
+					"    F.col(\"mve_gkey\").alias(\"sg\"), F.col(\"unit_visit_gkey\").alias(\"suv\"), \"blk\", \"bay\",\n",
+					"    F.col(\"row\").alias(\"srow\"), F.col(\"tier\").alias(\"stier\"), F.col(\"t_put\").alias(\"st\"))\n",
+					"\n",
+					"# 1. Where do loads come from?\n",
+					"print(\"Loads by source position:\")\n",
+					"display(L.withColumn(\"src\", F.when(F.col(\"ltier\").isNotNull(), \"yard slot\")\n",
+					"                              .when(F.col(\"lpos\").startswith(\"Y-\"), \"yard buffer/area\")\n",
+					"                              .otherwise(\"other\"))\n",
+					"         .groupBy(\"src\").count())\n",
+					"\n",
+					"# 2. Gap between fetch and put on loads (should be minutes, not hours)\n",
+					"print(\"Load put - fetch, minutes (p5, p50, p95):\",\n",
+					"      L.select(((F.col(\"lput\").cast(\"long\") - F.col(\"llift\").cast(\"long\")) / 60).alias(\"m\"))\n",
+					"       .approxQuantile(\"m\", [0.05, 0.5, 0.95], 0.01))\n",
+					"\n",
+					"print(\"Null unit_visit_gkey:\", mv.filter(F.col(\"unit_visit_gkey\").isNull()).count())\n",
+					"\n",
+					"# 3. Funnel: apply each rule in turn\n",
+					"P = (S.join(L, [\"blk\", \"bay\"])\n",
+					"      .filter((F.col(\"st\") < F.col(\"lput\")) & (F.col(\"lput\") <= F.col(\"st\") + W))\n",
+					"      .persist())\n",
+					"\n",
+					"steps = [\n",
+					"    (\"same block+bay, shift < 2h before load put\", F.lit(True)),\n",
+					"    (\"+ same row\",                                  F.col(\"srow\") == F.col(\"lrow\")),\n",
+					"    (\"+ higher tier\",                               F.col(\"stier\") > F.col(\"ltier\")),\n",
+					"    (\"+ different unit visit\",                      ~F.col(\"suv\").eqNullSafe(F.col(\"luv\"))),\n",
+					"    (\"+ window on lift time (new rule)\",            (F.col(\"st\") < F.col(\"llift\")) & (F.col(\"llift\") <= F.col(\"st\") + W)),\n",
+					"]\n",
+					"cond = F.lit(True)\n",
+					"for name, c in steps:\n",
+					"    cond = cond & c\n",
+					"    q = P.filter(cond)\n",
+					"    print(f\"{name:<45} shifts={q.select('sg').distinct().count():>9,}  loads={q.select('lg').distinct().count():>8,}\")\n",
+					"\n",
+					"# 4. Alternative reading: letter = tier, digit = row\n",
+					"for label, c in [(\"letter higher\", F.col(\"srow\") > F.col(\"lrow\")), (\"letter lower\", F.col(\"srow\") < F.col(\"lrow\"))]:\n",
+					"    alt = P.filter((F.col(\"stier\") == F.col(\"ltier\")) & c & ~F.col(\"suv\").eqNullSafe(F.col(\"luv\")))\n",
+					"    print(f\"ALT same digit, {label:<14} shifts={alt.select('sg').distinct().count():>9,}\")\n",
+					"\n",
+					"# 5. N4's own count as a benchmark\n",
+					"print(\"N4 'Rehandles' summed on LOAD moves:\",\n",
+					"      base.filter(F.col(\"move_kind\") == LOAD_KIND).agg(F.sum(\"rehandles\")).first()[0])\n",
+					"P.unpersist()\n",
+					""
+				],
+				"execution_count": 13
 			}
 		]
 	}
