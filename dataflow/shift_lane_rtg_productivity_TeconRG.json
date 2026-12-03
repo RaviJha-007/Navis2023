@@ -656,6 +656,7 @@
 				"     format: 'delta',",
 				"     fileSystem: ($Customer),",
 				"     folderPath: 'gold/shift_lane_moves',",
+				"     deltaTruncate: true,",
 				"     mergeSchema: false,",
 				"     autoCompact: false,",
 				"     optimizedWrite: false,",
