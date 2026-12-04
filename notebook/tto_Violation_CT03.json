@@ -20,7 +20,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "78f78d92-de3f-4149-bdda-6abdcc4e9682"
+				"spark.autotune.trackingId": "df5cc300-406f-4914-bc88-f22cae6c07ff"
 			}
 		},
 		"metadata": {
@@ -55,9 +55,9 @@
 				"cell_type": "code",
 				"source": [
 					"# ===== Parameters =====\n",
-					"STORAGE = \"abfss://adani-ct03@navispowerbidatastorage2.dfs.core.windows.net\"\n",
+					"STORAGE = \"abfss://mundra-ct03@navispowerbidatastorage2.dfs.core.windows.net\"\n",
 					"EC_PATH = f\"{STORAGE}/silver/ecevents\"\n",
-					"MH_PATH = f\"abfss://mundra-ct03@navispowerbidatastorage2.dfs.core.windows.net/silver/moves\"\n",
+					"MH_PATH = f\"{STORAGE}/silver/moves\"\n",
 					"SOURCE_FORMAT = \"delta\"            # change to \"parquet\" if silver is plain parquet\n",
 					"OUTPUT_BASE = f\"{STORAGE}/gold/tto_dispatch_violations\"   # confirm gold location\n",
 					"\n",
