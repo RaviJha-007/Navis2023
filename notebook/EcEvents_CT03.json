@@ -20,7 +20,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "b52d05af-65e5-4a3e-a7b9-26b3e5b77814"
+				"spark.autotune.trackingId": "c822bd30-9a81-475f-9d3a-874d47f88a5e"
 			}
 		},
 		"metadata": {
@@ -68,7 +68,7 @@
 					"RUN_ID    = datetime.utcnow().strftime(\"%Y%m%d_%H%M%S\")\n",
 					"# ── Storage ────────────────────────────────────────────────────────────────────\n",
 					"STORAGE_ACCOUNT = \"navispowerbidatastorage2\"\n",
-					"CONTAINER       = \"adani-ct03\"   # <-- adjust to this terminal's container\n",
+					"CONTAINER       = \"mundra-ct03\"   # <-- adjust to this terminal's container\n",
 					"\n",
 					"BRONZE_PATH = (\n",
 					"    f\"abfss://{CONTAINER}@{STORAGE_ACCOUNT}.dfs.core.windows.net/\"\n",
