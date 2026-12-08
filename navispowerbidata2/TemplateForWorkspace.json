@@ -4011,6 +4011,39 @@
 							},
 							"traceLevel": "Fine"
 						}
+					},
+					{
+						"name": "SC Cycle Time",
+						"type": "SynapseNotebook",
+						"dependsOn": [
+							{
+								"activity": "EcEvents",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebook": {
+								"referenceName": "DGT_SC_EcEventsTransposed",
+								"type": "NotebookReference"
+							},
+							"snapshot": true,
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
+							},
+							"numExecutors": null
+						}
 					}
 				],
 				"policy": {
@@ -4036,7 +4069,8 @@
 				"[concat(variables('workspaceId'), '/dataflows/DGT_JobStep_DSCH_LOAD_SC')]",
 				"[concat(variables('workspaceId'), '/dataflows/DGT_JobStep_DLVR_RECV_SC')]",
 				"[concat(variables('workspaceId'), '/dataflows/DGT_moves_time_delta_All')]",
-				"[concat(variables('workspaceId'), '/dataflows/DGT_Units')]"
+				"[concat(variables('workspaceId'), '/dataflows/DGT_Units')]",
+				"[concat(variables('workspaceId'), '/notebooks/DGT_SC_EcEventsTransposed')]"
 			]
 		},
 		{
@@ -8038,7 +8072,12 @@
 								"type": "NotebookReference"
 							},
 							"snapshot": true,
-							"conf": {}
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
+							},
+							"numExecutors": null
 						}
 					},
 					{
@@ -8066,7 +8105,12 @@
 								"type": "NotebookReference"
 							},
 							"snapshot": true,
-							"conf": {}
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
+							},
+							"numExecutors": null
 						}
 					},
 					{
@@ -8107,7 +8151,6 @@
 			},
 			"dependsOn": [
 				"[concat(variables('workspaceId'), '/dataflows/confirmity_manual_mictsl')]",
-				"[concat(variables('workspaceId'), '/integrationRuntimes/AutoResolveIntegrationRuntime')]",
 				"[concat(variables('workspaceId'), '/dataflows/RTG_violations_mictsl')]",
 				"[concat(variables('workspaceId'), '/dataflows/Decking_mictsl')]",
 				"[concat(variables('workspaceId'), '/notebooks/MoveHistory_Silver_MICTSL')]",
@@ -22663,71 +22706,11 @@
 			"properties": {
 				"activities": [
 					{
-						"name": "MoveSrc_mundra_ct03",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "MoveSrc_mundra_ct03",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"CSV": {},
-									"sink1": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"traceLevel": "Fine"
-						}
-					},
-					{
-						"name": "EcEvents_mundra_ct03",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "EcEvents_mundra_ct03",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"CSV": {},
-									"sink1": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"traceLevel": "Fine"
-						}
-					},
-					{
 						"name": "Dual Cycling_mundra_ct03",
 						"type": "ExecuteDataFlow",
 						"dependsOn": [
 							{
-								"activity": "MoveSrc_mundra_ct03",
+								"activity": "Moves",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -22760,16 +22743,9 @@
 						}
 					},
 					{
-						"name": "LadenUnladen_TimeDistance_DualyCycle_CT03",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "MoveSrc_mundra_ct03",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
+						"name": "Moves",
+						"type": "SynapseNotebook",
+						"dependsOn": [],
 						"policy": {
 							"timeout": "0.12:00:00",
 							"retry": 0,
@@ -22779,29 +22755,31 @@
 						},
 						"userProperties": [],
 						"typeProperties": {
-							"dataflow": {
-								"referenceName": "LadenUnladen_TimeDistance_DualyCycle_CT03",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"source1": {},
-									"sink1": {}
-								}
+							"notebook": {
+								"referenceName": "MoveHistory_Silver_CT03",
+								"type": "NotebookReference"
 							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
+							"snapshot": true,
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
 							},
-							"traceLevel": "Fine"
+							"numExecutors": null
 						}
 					},
 					{
-						"name": "Laden Unladen",
-						"type": "ExecuteDataFlow",
+						"name": "tto_Violation_CT03",
+						"type": "SynapseNotebook",
 						"dependsOn": [
 							{
-								"activity": "EcEvents_mundra_ct03",
+								"activity": "Moves",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							},
+							{
+								"activity": "EcEvents",
 								"dependencyConditions": [
 									"Succeeded"
 								]
@@ -22816,34 +22794,23 @@
 						},
 						"userProperties": [],
 						"typeProperties": {
-							"dataflow": {
-								"referenceName": "ladenUnladen_mundra_ct03",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ecevents": {},
-									"sink1": {}
-								}
+							"notebook": {
+								"referenceName": "tto_Violation_CT03",
+								"type": "NotebookReference"
 							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
+							"snapshot": true,
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
 							},
-							"traceLevel": "Fine"
+							"numExecutors": null
 						}
 					},
 					{
-						"name": "TT Prod V2",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "MoveSrc_mundra_ct03",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
+						"name": "EcEvents",
+						"type": "SynapseNotebook",
+						"dependsOn": [],
 						"policy": {
 							"timeout": "0.12:00:00",
 							"retry": 0,
@@ -22853,21 +22820,17 @@
 						},
 						"userProperties": [],
 						"typeProperties": {
-							"dataflow": {
-								"referenceName": "CT03_TT_Productivity_V2",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"source1": {},
-									"sink1": {}
-								}
+							"notebook": {
+								"referenceName": "EcEvents_CT03",
+								"type": "NotebookReference"
 							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
+							"snapshot": true,
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
 							},
-							"traceLevel": "Fine"
+							"numExecutors": null
 						}
 					}
 				],
@@ -22877,12 +22840,157 @@
 				"annotations": []
 			},
 			"dependsOn": [
-				"[concat(variables('workspaceId'), '/dataflows/MoveSrc_mundra_ct03')]",
-				"[concat(variables('workspaceId'), '/dataflows/EcEvents_mundra_ct03')]",
 				"[concat(variables('workspaceId'), '/dataflows/Dual Cycling_mundra_ct03')]",
-				"[concat(variables('workspaceId'), '/dataflows/LadenUnladen_TimeDistance_DualyCycle_CT03')]",
-				"[concat(variables('workspaceId'), '/dataflows/ladenUnladen_mundra_ct03')]",
-				"[concat(variables('workspaceId'), '/dataflows/CT03_TT_Productivity_V2')]"
+				"[concat(variables('workspaceId'), '/notebooks/MoveHistory_Silver_CT03')]",
+				"[concat(variables('workspaceId'), '/notebooks/tto_Violation_CT03')]",
+				"[concat(variables('workspaceId'), '/notebooks/EcEvents_CT03')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/mundra_ct04')]",
+			"type": "Microsoft.Synapse/workspaces/pipelines",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"activities": [
+					{
+						"name": "Dual Cycling_mundra_ct04",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [
+							{
+								"activity": "Moves",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "Dual Cycling_mundra_ct04",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"source1": {},
+									"sink1": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"traceLevel": "Fine"
+						}
+					},
+					{
+						"name": "Moves",
+						"type": "SynapseNotebook",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebook": {
+								"referenceName": "MoveHistory_Silver_CT04",
+								"type": "NotebookReference"
+							},
+							"snapshot": true,
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
+							},
+							"numExecutors": null
+						}
+					},
+					{
+						"name": "tto_Violation_CT04",
+						"type": "SynapseNotebook",
+						"dependsOn": [
+							{
+								"activity": "Moves",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							},
+							{
+								"activity": "EcEvents",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebook": {
+								"referenceName": "tto_Violation_CT04",
+								"type": "NotebookReference"
+							},
+							"snapshot": true,
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
+							},
+							"numExecutors": null
+						}
+					},
+					{
+						"name": "EcEvents",
+						"type": "SynapseNotebook",
+						"dependsOn": [],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"notebook": {
+								"referenceName": "EcEvents_CT04",
+								"type": "NotebookReference"
+							},
+							"snapshot": true,
+							"conf": {
+								"spark.dynamicAllocation.enabled": null,
+								"spark.dynamicAllocation.minExecutors": null,
+								"spark.dynamicAllocation.maxExecutors": null
+							},
+							"numExecutors": null
+						}
+					}
+				],
+				"policy": {
+					"elapsedTimeMetric": {}
+				},
+				"annotations": []
+			},
+			"dependsOn": [
+				"[concat(variables('workspaceId'), '/dataflows/Dual Cycling_mundra_ct04')]",
+				"[concat(variables('workspaceId'), '/notebooks/MoveHistory_Silver_CT04')]",
+				"[concat(variables('workspaceId'), '/notebooks/tto_Violation_CT04')]",
+				"[concat(variables('workspaceId'), '/notebooks/EcEvents_CT04')]"
 			]
 		},
 		{
@@ -23465,6 +23573,43 @@
 							},
 							"traceLevel": "Fine"
 						}
+					},
+					{
+						"name": "LadenUnladen_TimeDistance_DualyCycle_RIO",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [
+							{
+								"activity": "MoveSrc_rio",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "LadenUnladen_TimeDistance_DualyCycle_RIO",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"source1": {},
+									"sink1": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"traceLevel": "Fine"
+						}
 					}
 				],
 				"policy": {
@@ -23480,7 +23625,8 @@
 				"[concat(variables('workspaceId'), '/dataflows/jobstepping_rio')]",
 				"[concat(variables('workspaceId'), '/dataflows/ladenUnladen_rio')]",
 				"[concat(variables('workspaceId'), '/dataflows/RIO_Decking')]",
-				"[concat(variables('workspaceId'), '/dataflows/FLD_RIO')]"
+				"[concat(variables('workspaceId'), '/dataflows/FLD_RIO')]",
+				"[concat(variables('workspaceId'), '/dataflows/LadenUnladen_TimeDistance_DualyCycle_RIO')]"
 			]
 		},
 		{
@@ -26298,129 +26444,6 @@
 						}
 					},
 					{
-						"name": "rtg_lane_productivity_v1_TeconRG",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "EcEvents_teconrg",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							},
-							{
-								"activity": "MoveSrc_teconrg",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "rtg_lane_productivity_v1_TeconRG",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"ecevents": {},
-									"moves": {},
-									"rtgecevents": {},
-									"rtgmove": {},
-									"ActualRtgProd": {},
-									"ProvisionalRtgProd": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"traceLevel": "Fine"
-						}
-					},
-					{
-						"name": "ITV_Wait_Idle_Time_TeconRG",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "MoveSrc_teconrg",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "ITV_Wait_Idle_Time_TeconRG",
-								"type": "DataFlowReference",
-								"parameters": {},
-								"datasetParameters": {
-									"source1": {},
-									"ITVWaitTime": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"traceLevel": "Fine"
-						}
-					},
-					{
-						"name": "lane_moves_teconrg",
-						"type": "ExecuteDataFlow",
-						"dependsOn": [
-							{
-								"activity": "MoveSrc_teconrg",
-								"dependencyConditions": [
-									"Succeeded"
-								]
-							}
-						],
-						"policy": {
-							"timeout": "0.12:00:00",
-							"retry": 0,
-							"retryIntervalInSeconds": 30,
-							"secureOutput": false,
-							"secureInput": false
-						},
-						"userProperties": [],
-						"typeProperties": {
-							"dataflow": {
-								"referenceName": "lane_moves_teconrg",
-								"type": "DataFlowReference",
-								"parameters": {
-									"Customer": "'teconrg'"
-								},
-								"datasetParameters": {
-									"moves": {},
-									"LaneMoves": {}
-								}
-							},
-							"staging": {},
-							"compute": {
-								"coreCount": 8,
-								"computeType": "General"
-							},
-							"traceLevel": "Fine"
-						}
-					},
-					{
 						"name": "confirmity_TeconRg",
 						"type": "ExecuteDataFlow",
 						"dependsOn": [],
@@ -26499,6 +26522,43 @@
 							},
 							"traceLevel": "Fine"
 						}
+					},
+					{
+						"name": "ITV_Wait_Idle_Time_TeconRG",
+						"type": "ExecuteDataFlow",
+						"dependsOn": [
+							{
+								"activity": "MoveSrc_teconrg",
+								"dependencyConditions": [
+									"Succeeded"
+								]
+							}
+						],
+						"policy": {
+							"timeout": "0.12:00:00",
+							"retry": 0,
+							"retryIntervalInSeconds": 30,
+							"secureOutput": false,
+							"secureInput": false
+						},
+						"userProperties": [],
+						"typeProperties": {
+							"dataflow": {
+								"referenceName": "ITV_Wait_Idle_Time_TeconRG",
+								"type": "DataFlowReference",
+								"parameters": {},
+								"datasetParameters": {
+									"source1": {},
+									"ITVWaitTime": {}
+								}
+							},
+							"staging": {},
+							"compute": {
+								"coreCount": 8,
+								"computeType": "General"
+							},
+							"traceLevel": "Fine"
+						}
 					}
 				],
 				"policy": {
@@ -26509,11 +26569,9 @@
 			"dependsOn": [
 				"[concat(variables('workspaceId'), '/dataflows/EcEvents_teconrg')]",
 				"[concat(variables('workspaceId'), '/dataflows/MoveSrc_teconrg')]",
-				"[concat(variables('workspaceId'), '/dataflows/rtg_lane_productivity_v1_TeconRG')]",
-				"[concat(variables('workspaceId'), '/dataflows/ITV_Wait_Idle_Time_TeconRG')]",
-				"[concat(variables('workspaceId'), '/dataflows/lane_moves_teconrg')]",
 				"[concat(variables('workspaceId'), '/dataflows/confirmity_TeconRg')]",
-				"[concat(variables('workspaceId'), '/dataflows/shift_lane_rtg_productivity_TeconRG')]"
+				"[concat(variables('workspaceId'), '/dataflows/shift_lane_rtg_productivity_TeconRG')]",
+				"[concat(variables('workspaceId'), '/dataflows/ITV_Wait_Idle_Time_TeconRG')]"
 			]
 		},
 		{
@@ -30953,6 +31011,454 @@
 			},
 			"dependsOn": [
 				"[concat(variables('workspaceId'), '/linkedServices/linkedService2')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/CT03_moves_time_delta')]",
+			"type": "Microsoft.Synapse/workspaces/dataflows",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "ct03"
+						}
+					],
+					"sinks": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "sink1"
+						},
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "sink2"
+						}
+					],
+					"transformations": [
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "filter1"
+						},
+						{
+							"name": "select1"
+						},
+						{
+							"name": "alterRow1"
+						},
+						{
+							"name": "filter2"
+						},
+						{
+							"name": "split1"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          mve_gkey as long,",
+						"          unit_visit_gkey as long,",
+						"          unit_nbr as string,",
+						"          move_kind as string,",
+						"          from_position_name as string,",
+						"          to_position_name as string,",
+						"          t_put as timestamp,",
+						"          t_dispatch as timestamp,",
+						"          t_fetch as timestamp,",
+						"          t_carry_complete as timestamp,",
+						"          t_discharge as timestamp,",
+						"          t_carry_dispatch as timestamp,",
+						"          t_carry_fetch_ready as timestamp,",
+						"          t_carry_put_ready as timestamp,",
+						"          dist_unladen as decimal(18,3),",
+						"          dist_laden as decimal(18,3),",
+						"          rehandles as integer,",
+						"          category_id as string,",
+						"          freight_kind_id as string,",
+						"          gross_wt_kg as decimal(18,3),",
+						"          vgm_wt_kg as decimal(18,3),",
+						"          equipment_type as string,",
+						"          equipment_class_iso as string,",
+						"          pod as string,",
+						"          pol as string,",
+						"          deck_logic as string,",
+						"          weight_logic as string,",
+						"          usre as string,",
+						"          usrf as string,",
+						"          arrival_pos_loc_type as string,",
+						"          inbound_carrier_mode as string,",
+						"          arrival_mode_prelim as string,",
+						"          inbound_carrier_visit as string,",
+						"          inbound_service as string,",
+						"          outbound_carrier_visit as string,",
+						"          outbound_service as string,",
+						"          carrier_visit_key as long,",
+						"          section_factor as string,",
+						"          stacking_factor as string,",
+						"          special_stow_1 as string,",
+						"          special_stow_2 as string,",
+						"          special_stow_3 as string,",
+						"          imdg_code as string,",
+						"          hazard_un_numbers as string,",
+						"          hazardous_flag as boolean,",
+						"          requires_power_flag as boolean,",
+						"          oog_flag as boolean,",
+						"          twin_fetch as byte,",
+						"          twin_carry as byte,",
+						"          twin_put as byte,",
+						"          restow_reason as string,",
+						"          pow as string,",
+						"          berth_id as string,",
+						"          container_line_id as string,",
+						"          fetch_che_gkey as long,",
+						"          carry_che_gkey as long,",
+						"          put_che_gkey as long,",
+						"          fetch_che_id as string,",
+						"          fetch_che_kind as string,",
+						"          fetch_che_operator_id as string,",
+						"          carry_che_id as string,",
+						"          carry_che_kind as string,",
+						"          carry_che_operator_id as string,",
+						"          put_che_id as string,",
+						"          put_che_kind as string,",
+						"          put_che_operator_id as string,",
+						"          facility_id as string,",
+						"          move_date as date,",
+						"          from_loc_type as string,",
+						"          to_loc_type as string,",
+						"          fm_yard_block as string,",
+						"          fm_yard_bay as string,",
+						"          fm_yard_row as string,",
+						"          fm_yard_tier as short,",
+						"          fm_yard_parse_fail as boolean,",
+						"          to_yard_block as string,",
+						"          to_yard_bay as string,",
+						"          to_yard_row as string,",
+						"          to_yard_tier as short,",
+						"          to_yard_parse_fail as boolean,",
+						"          row_hash as long,",
+						"          {_silver_loaded_at} as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: true,",
+						"     format: 'delta',",
+						"     fileSystem: 'mundra-ct03',",
+						"     folderPath: 'silver/moves') ~> ct03",
+						"filter1 derive(exec_delta_16 = iif(:exec_time > 16, true(), false()),",
+						"          t_execution_delta = :exec_time,",
+						"          t_execution_secs = (t_put - t_carry_dispatch)/1000,",
+						"          exec_time := (t_put - t_carry_dispatch)/60000) ~> derivedColumn1",
+						"ct03 filter(carry_che_kind == 'ITV' && (move_kind == 'DSCH' || move_kind == 'LOAD')) ~> filter1",
+						"derivedColumn1 select(mapColumn(",
+						"          mve_gkey,",
+						"          Unit_Nbr = unit_nbr,",
+						"          Move_Kind = move_kind,",
+						"          From_Location = from_position_name,",
+						"          To_Location = to_position_name,",
+						"          Carry_CHE_Kind = carry_che_kind,",
+						"          t_carry_complete,",
+						"          t_put,",
+						"          t_fetch,",
+						"          t_dispatch,",
+						"          t_carry_dispatch,",
+						"          t_carry_fetch_ready,",
+						"          t_carry_put_ready,",
+						"          Category_Id = category_id,",
+						"          Freight_Kind_Id = freight_kind_id,",
+						"          pow,",
+						"          exec_delta_16,",
+						"          t_execution_delta,",
+						"          t_execution_secs,",
+						"          oog_flag,",
+						"          hazardous_flag,",
+						"          requires_power_flag",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"filter2 alterRow(upsertIf(true())) ~> alterRow1",
+						"select1 filter((t_execution_delta >= 0.0) || (t_execution_delta >= 0)) ~> filter2",
+						"alterRow1 split(Move_Kind == \"LOAD\",",
+						"     Move_Kind== \"DSCH\",",
+						"     disjoint: false) ~> split1@(load, discharge)",
+						"split1@load sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'delta',",
+						"     fileSystem: 'mundra-ct03',",
+						"     folderPath: 'gold/load_time_delta',",
+						"     mergeSchema: true,",
+						"     autoCompact: false,",
+						"     optimizedWrite: false,",
+						"     vacuum: 0,",
+						"     deletable: false,",
+						"     insertable: false,",
+						"     updateable: false,",
+						"     upsertable: true,",
+						"     keys:['mve_gkey'],",
+						"     umask: 0022,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink1",
+						"split1@discharge sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'delta',",
+						"     fileSystem: 'mundra-ct03',",
+						"     folderPath: 'gold/dsch_time_delta',",
+						"     mergeSchema: true,",
+						"     autoCompact: false,",
+						"     optimizedWrite: false,",
+						"     vacuum: 0,",
+						"     deletable: false,",
+						"     insertable: false,",
+						"     updateable: false,",
+						"     upsertable: true,",
+						"     keys:['mve_gkey'],",
+						"     umask: 0022,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink2"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('workspaceId'), '/linkedServices/linkedService1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/CT04_moves_time_delta')]",
+			"type": "Microsoft.Synapse/workspaces/dataflows",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "ct04"
+						}
+					],
+					"sinks": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "sink1"
+						},
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "sink2"
+						}
+					],
+					"transformations": [
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "filter1"
+						},
+						{
+							"name": "select1"
+						},
+						{
+							"name": "alterRow1"
+						},
+						{
+							"name": "filter2"
+						},
+						{
+							"name": "split1"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          mve_gkey as long,",
+						"          unit_visit_gkey as long,",
+						"          unit_nbr as string,",
+						"          move_kind as string,",
+						"          from_position_name as string,",
+						"          to_position_name as string,",
+						"          t_put as timestamp,",
+						"          t_dispatch as timestamp,",
+						"          t_fetch as timestamp,",
+						"          t_carry_complete as timestamp,",
+						"          t_discharge as timestamp,",
+						"          t_carry_dispatch as timestamp,",
+						"          t_carry_fetch_ready as timestamp,",
+						"          t_carry_put_ready as timestamp,",
+						"          dist_unladen as decimal(18,3),",
+						"          dist_laden as decimal(18,3),",
+						"          rehandles as integer,",
+						"          category_id as string,",
+						"          freight_kind_id as string,",
+						"          gross_wt_kg as decimal(18,3),",
+						"          vgm_wt_kg as decimal(18,3),",
+						"          equipment_type as string,",
+						"          equipment_class_iso as string,",
+						"          pod as string,",
+						"          pol as string,",
+						"          deck_logic as string,",
+						"          weight_logic as string,",
+						"          usre as string,",
+						"          usrf as string,",
+						"          arrival_pos_loc_type as string,",
+						"          inbound_carrier_mode as string,",
+						"          arrival_mode_prelim as string,",
+						"          inbound_carrier_visit as string,",
+						"          inbound_service as string,",
+						"          outbound_carrier_visit as string,",
+						"          outbound_service as string,",
+						"          carrier_visit_key as long,",
+						"          section_factor as string,",
+						"          stacking_factor as string,",
+						"          special_stow_1 as string,",
+						"          special_stow_2 as string,",
+						"          special_stow_3 as string,",
+						"          imdg_code as string,",
+						"          hazard_un_numbers as string,",
+						"          hazardous_flag as boolean,",
+						"          requires_power_flag as boolean,",
+						"          oog_flag as boolean,",
+						"          twin_fetch as byte,",
+						"          twin_carry as byte,",
+						"          twin_put as byte,",
+						"          restow_reason as string,",
+						"          pow as string,",
+						"          berth_id as string,",
+						"          container_line_id as string,",
+						"          fetch_che_gkey as long,",
+						"          carry_che_gkey as long,",
+						"          put_che_gkey as long,",
+						"          fetch_che_id as string,",
+						"          fetch_che_kind as string,",
+						"          fetch_che_operator_id as string,",
+						"          carry_che_id as string,",
+						"          carry_che_kind as string,",
+						"          carry_che_operator_id as string,",
+						"          put_che_id as string,",
+						"          put_che_kind as string,",
+						"          put_che_operator_id as string,",
+						"          facility_id as string,",
+						"          move_date as date,",
+						"          from_loc_type as string,",
+						"          to_loc_type as string,",
+						"          fm_yard_block as string,",
+						"          fm_yard_bay as string,",
+						"          fm_yard_row as string,",
+						"          fm_yard_tier as short,",
+						"          fm_yard_parse_fail as boolean,",
+						"          to_yard_block as string,",
+						"          to_yard_bay as string,",
+						"          to_yard_row as string,",
+						"          to_yard_tier as short,",
+						"          to_yard_parse_fail as boolean,",
+						"          row_hash as long,",
+						"          {_silver_loaded_at} as timestamp",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: true,",
+						"     format: 'delta',",
+						"     fileSystem: 'mundra-ct04',",
+						"     folderPath: 'silver/moves') ~> ct04",
+						"filter1 derive(exec_delta_16 = iif(:exec_time > 16, true(), false()),",
+						"          t_execution_delta = :exec_time,",
+						"          t_execution_secs = (t_put - t_carry_dispatch)/1000,",
+						"          exec_time := (t_put - t_carry_dispatch)/60000) ~> derivedColumn1",
+						"ct04 filter(carry_che_kind == 'ITV' && (move_kind == 'DSCH' || move_kind == 'LOAD')) ~> filter1",
+						"derivedColumn1 select(mapColumn(",
+						"          mve_gkey,",
+						"          Unit_Nbr = unit_nbr,",
+						"          Move_Kind = move_kind,",
+						"          From_Location = from_position_name,",
+						"          To_Location = to_position_name,",
+						"          Carry_CHE_Kind = carry_che_kind,",
+						"          t_carry_complete,",
+						"          t_put,",
+						"          t_fetch,",
+						"          t_dispatch,",
+						"          t_carry_dispatch,",
+						"          t_carry_fetch_ready,",
+						"          t_carry_put_ready,",
+						"          Category_Id = category_id,",
+						"          Freight_Kind_Id = freight_kind_id,",
+						"          pow,",
+						"          exec_delta_16,",
+						"          t_execution_delta,",
+						"          t_execution_secs,",
+						"          oog_flag,",
+						"          hazardous_flag,",
+						"          requires_power_flag",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"filter2 alterRow(upsertIf(true())) ~> alterRow1",
+						"select1 filter((t_execution_delta >= 0.0) || (t_execution_delta >= 0)) ~> filter2",
+						"alterRow1 split(Move_Kind == \"LOAD\",",
+						"     Move_Kind== \"DSCH\",",
+						"     disjoint: false) ~> split1@(load, discharge)",
+						"split1@load sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'delta',",
+						"     fileSystem: 'mundra-ct04',",
+						"     folderPath: 'gold/load_time_delta',",
+						"     mergeSchema: true,",
+						"     autoCompact: false,",
+						"     optimizedWrite: false,",
+						"     vacuum: 0,",
+						"     deletable: false,",
+						"     insertable: false,",
+						"     updateable: false,",
+						"     upsertable: true,",
+						"     keys:['mve_gkey'],",
+						"     umask: 0022,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink1",
+						"split1@discharge sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'delta',",
+						"     fileSystem: 'mundra-ct04',",
+						"     folderPath: 'gold/dsch_time_delta',",
+						"     mergeSchema: true,",
+						"     autoCompact: false,",
+						"     optimizedWrite: false,",
+						"     vacuum: 0,",
+						"     deletable: false,",
+						"     insertable: false,",
+						"     updateable: false,",
+						"     upsertable: true,",
+						"     keys:['mve_gkey'],",
+						"     umask: 0022,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink2"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('workspaceId'), '/linkedServices/linkedService1')]"
 			]
 		},
 		{
@@ -54288,6 +54794,64 @@
 			]
 		},
 		{
+			"name": "[concat(parameters('workspaceName'), '/LadenUnladen_TimeDistance_DualyCycle_RIO')]",
+			"type": "Microsoft.Synapse/workspaces/dataflows",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "window1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "AlterRow1"
+						},
+						{
+							"name": "aggregate1"
+						},
+						{
+							"name": "select1"
+						},
+						{
+							"name": "filter1"
+						},
+						{
+							"name": "filter2"
+						},
+						{
+							"name": "derivedColumn2"
+						}
+					],
+					"script": "source(output(\n\t\tmve_gkey as integer,\n\t\tUnit_Nbr as string,\n\t\tFacility_Id as string,\n\t\tComplex_Id as string,\n\t\tYard_Id as string,\n\t\tCarrier_Visit_Key as integer,\n\t\tEvent_Type_Id as string,\n\t\tMove_Kind as string,\n\t\tFrom_Location as string,\n\t\tTo_Location as string,\n\t\tFrom_Position_Name as string,\n\t\tTo_Position_Name as string,\n\t\tCarry_CHE_Operator_Id as string,\n\t\tFetch_CHE_Operator_Id as integer,\n\t\tPut_CHE_Operator_Id as string,\n\t\tFetch_CHE_Id as long,\n\t\tFetch_CHE_Kind as string,\n\t\tCarry_CHE_Id as long,\n\t\tCarry_CHE_Kind as string,\n\t\tPut_CHE_Id as long,\n\t\tPut_CHE_Kind as string,\n\t\tQC_CHE_Id as long,\n\t\tQC_CHE_Kind as string,\n\t\tt_carry_complete as timestamp,\n\t\tt_put as timestamp,\n\t\tt_fetch as timestamp,\n\t\tt_dispatch as timestamp,\n\t\tt_discharge as timestamp,\n\t\tt_carry_dispatch as timestamp,\n\t\tt_carry_fetch_ready as timestamp,\n\t\tt_carry_put_ready as timestamp,\n\t\tdist_carry as short,\n\t\tdist_start as short,\n\t\tTwin_Fetch as boolean,\n\t\tTwin_Carry as boolean,\n\t\tTwin_Put as boolean,\n\t\tCategory_Id as string,\n\t\tFreight_Kind_Id as string,\n\t\tto_pos_gkey as integer,\n\t\tfm_pos_gkey as integer,\n\t\tRestow_Reason as string,\n\t\tContainer_Line_Id as string,\n\t\tContainer_Line_Role as string,\n\t\tpow as string,\n\t\tufv_gkey as integer,\n\t\tBerth_Id as string,\n\t\tGoods_And_Ctr_Wt_Kg as double,\n\t\tactive_ufv as integer,\n\t\tRequires_Power_Flag as boolean,\n\t\tOOG_Flag as boolean,\n\t\tShipper_Id as string,\n\t\tConsignee_Id as string,\n\t\tCommodity_Id as short,\n\t\tATA as timestamp,\n\t\tATD as timestamp,\n\t\tRehandles as short,\n\t\tYear as integer,\n\t\tMonth as integer,\n\t\tWeek as integer\n\t),\n\tallowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: true,\n\tformat: 'delta',\n\tfileSystem: 'rio',\n\tfolderPath: 'silver/moves') ~> source1\naggregate1 window(over(Carry_CHE_Id),\n\tasc(t_carry_complete, true),\n\tstartRowOffset: -1L,\n\tendRowOffset: -1L,\n\tCarry_CHE_Id_PREV = lag(Carry_CHE_Id),\n\t\tEvent_Type_Id_PREV = lag(Event_Type_Id),\n\t\tt_carry_complete_PREV = lag(t_carry_complete)) ~> window1\nfilter2 derive(Cycle_Type = iif(Carry_CHE_Id==Carry_CHE_Id_PREV && dayOfYear(t_carry_complete)==dayOfYear(t_carry_complete_PREV),\n(\niif(Event_Type_Id=='UNIT_LOAD',\niif(Event_Type_Id_PREV=='UNIT_LOAD','Half Load Cycle','Discharge to Load Cycle'),\niif(Event_Type_Id_PREV=='UNIT_DISCH','Half Discharge Cycle','Load to Discharge Cycle'))\n),\niif(Event_Type_Id=='UNIT_LOAD','Half Load Cycle','Half Discharge Cycle')),\n\t\tDSCH_Laden_Duration_Sec = iif(Move_Kind == 'DSCH', (toLong(t_carry_complete) - toLong(t_discharge))/1000, toLong(null())),\n\t\tDSCH_UnLaden_Duration_Sec01 = iif(Move_Kind == 'DSCH', (toLong(t_discharge) - toLong(t_carry_dispatch))/1000, toLong(null())),\n\t\tDSCH_Cycle_Duration_Sec = iif(Move_Kind == 'DSCH', (toLong(t_carry_complete) - toLong(t_carry_dispatch))/1000, toLong(null())),\n\t\tLaden_Travel_Service_Sec = iif(Move_Kind == 'DSCH', (toLong(t_carry_complete) - toLong(t_discharge))/1000, toLong(null())),\n\t\tLoad_Unladen_Duration_Sec = iif(Move_Kind == 'LOAD', (toLong(t_fetch) - toLong(t_carry_dispatch))/1000, toLong(null())),\n\t\tLoad_Laden_Duration_Sec = iif(Move_Kind == 'LOAD', (toLong(t_carry_complete) - toLong(t_fetch))/1000, toLong(null())),\n\t\tLoad_UnladenWait_ToLoad = (toLong(t_fetch) - toLong(t_carry_dispatch))/1000,\n\t\tLoad_Cycle_Duration_Sec = iif(Move_Kind == 'LOAD', (toLong(t_carry_complete) - toLong(t_carry_dispatch))/1000, toLong(null())),\n\t\tUnladen_Travel_Service_Sec = iif(Move_Kind == 'LOAD', (toLong(t_fetch) - toLong(t_carry_dispatch))/1000, toLong(null())),\n\t\tLoad_Laden_Distance = iif(Move_Kind == 'LOAD', toLong(dist_carry), toLong(null())),\n\t\tLoad_Unladen_Distance = iif(Move_Kind == 'LOAD', toLong(dist_start), toLong(null())),\n\t\tDSCH_Laden_Distance = iif(Move_Kind == 'DSCH', toLong(dist_carry), toLong(null())),\n\t\tDSCH_Unladen_Distance = iif(Move_Kind == 'DSCH', toLong(dist_start), toLong(null())),\n\t\tDLVR_Laden_Distance = iif(Move_Kind == 'DLVR', toLong(dist_carry), toLong(null())),\n\t\tDLVR_Unladen_Distance = iif(Move_Kind == 'DLVR', toLong(dist_start), toLong(null())),\n\t\tRECV_Laden_Distance = iif(Move_Kind == 'RECV', toLong(dist_carry), toLong(null())),\n\t\tRECV_Unladen_Distance = iif(Move_Kind == 'RECV', toLong(dist_start), toLong(null()))) ~> derivedColumn1\nselect1 alterRow(upsertIf(true())) ~> AlterRow1\nfilter1 aggregate(groupBy(mve_gkey),\n\teach(match(name!='mve_gkey'), $$ = first($$))) ~> aggregate1\nderivedColumn2 select(mapColumn(\n\t\tmve_gkey,\n\t\tUnit_Nbr,\n\t\tFacility_Id,\n\t\tEvent_Type_Id,\n\t\tMove_Kind,\n\t\tCycle_Type,\n\t\tt_carry_complete,\n\t\tt_put,\n\t\tt_fetch,\n\t\tt_dispatch,\n\t\tt_discharge,\n\t\tt_carry_dispatch,\n\t\tt_carry_fetch_ready,\n\t\tt_carry_put_ready,\n\t\tdist_carry,\n\t\tdist_start,\n\t\tPreviousJobCompletion = t_carry_complete_PREV,\n\t\tDSCH_Laden_Duration_Sec,\n\t\tDSCH_UnLaden_Duration_Sec01,\n\t\tDSCH_Cycle_Duration_Sec,\n\t\tLaden_Travel_Service_Sec,\n\t\tLoad_Unladen_Duration_Sec,\n\t\tLoad_Laden_Duration_Sec,\n\t\tLoad_Cycle_Duration_Sec,\n\t\tUnladen_Travel_Service_Sec,\n\t\tDsch_Unladen_Duration_Sec,\n\t\tLoad_Laden_Distance,\n\t\tLoad_Unladen_Distance,\n\t\tDSCH_Laden_Distance,\n\t\tDSCH_Unladen_Distance,\n\t\tDLVR_Laden_Distance,\n\t\tDLVR_Unladen_Distance,\n\t\tRECV_Laden_Distance,\n\t\tRECV_Unladen_Distance,\n\t\tYear,\n\t\tMonth,\n\t\tWeek,\n\t\tLoad_UnladenWait_ToLoad,\n\t\tCategory_Id,\n\t\tFreight_Kind_Id,\n\t\tOOG_Flag,\n\t\tpow\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> select1\nsource1 filter(equals(Carry_CHE_Kind,'ITV') && equals(isNull(Carry_CHE_Id),false())) ~> filter1\nwindow1 filter((Event_Type_Id=='UNIT_LOAD' || Event_Type_Id=='UNIT_DISCH' || Event_Type_Id=='UNIT_DELIVER' || Event_Type_Id=='UNIT_RECEIVE')) ~> filter2\nderivedColumn1 derive(Dsch_Unladen_Duration_Sec = iif(\n    DSCH_UnLaden_Duration_Sec01 == 0 && t_carry_complete_PREV <= t_discharge,\n    (toLong(t_discharge) - toLong(t_carry_complete_PREV)) / 1000,\n    DSCH_UnLaden_Duration_Sec01\n)) ~> derivedColumn2\nAlterRow1 sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tinput(\n\t\tmve_gkey as long,\n\t\tUnit_Nbr as string,\n\t\tFacility_Id as string,\n\t\tEvent_Type_Id as string,\n\t\tMove_Kind as string,\n\t\tCycle_Type as string,\n\t\tt_carry_complete as timestamp,\n\t\tt_put as timestamp,\n\t\tt_fetch as timestamp,\n\t\tt_dispatch as timestamp,\n\t\tt_discharge as timestamp,\n\t\tt_carry_dispatch as timestamp,\n\t\tt_carry_fetch_ready as timestamp,\n\t\tt_carry_put_ready as timestamp,\n\t\tdist_carry as string,\n\t\tdist_start as string,\n\t\tPreviousJobCompletion as timestamp,\n\t\tDSCH_Laden_Duration_Sec as double,\n\t\tDSCH_UnLaden_Duration_Sec01 as double,\n\t\tDSCH_Cycle_Duration_Sec as double,\n\t\tLaden_Travel_Service_Sec as double,\n\t\tLoad_Unladen_Duration_Sec as double,\n\t\tLoad_Laden_Duration_Sec as double,\n\t\tLoad_Cycle_Duration_Sec as double,\n\t\tUnladen_Travel_Service_Sec as double,\n\t\tDsch_Unladen_Duration_Sec as double,\n\t\tYear as integer,\n\t\tMonth as integer,\n\t\tWeek as integer,\n\t\tLoad_UnladenWait_ToLoad as double,\n\t\tCategory_Id as string,\n\t\tFreight_Kind_Id as string,\n\t\tOOG_Flag as string,\n\t\tpow as string\n\t),\n\tformat: 'delta',\n\tfileSystem: 'rio',\n\tfolderPath: 'gold/laden_unladen_time_dist',\n\tmergeSchema: true,\n\tautoCompact: true,\n\toptimizedWrite: true,\n\tvacuum: 0,\n\tdeletable: false,\n\tinsertable: false,\n\tupdateable: false,\n\tupsertable: true,\n\tkeys:['mve_gkey'],\n\tumask: 0777,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true,\n\tpartitionBy('key',\n\t\t0,\n\t\tYear,\n\t\tMonth,\n\t\tWeek\n\t)) ~> sink1"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('workspaceId'), '/linkedServices/linkedService1')]"
+			]
+		},
+		{
 			"name": "[concat(parameters('workspaceName'), '/LadenUnladen_TimeDistance_DualyCycle_SPRC')]",
 			"type": "Microsoft.Synapse/workspaces/dataflows",
 			"apiVersion": "2019-06-01-preview",
@@ -55719,8 +56283,8 @@
 						"     columnNamesAsHeader: true) ~> xpseceuser",
 						"select2 filter(not(isNull(ecEventGkey)) && cheKind==\"ITV\" && (eventTypeDescription==\"AYCO\" || eventTypeDescription==\"TVDR\" || eventTypeDescription==\"AVDR\" || eventTypeDescription==\"AVCO\" || eventTypeDescription==\"TYDR\" || eventTypeDescription==\"AYDR\" ) && (moveKind==\"DSCH\"||moveKind==\"LOAD\")) ~> filter1",
 						"filter1 window(over(cheID),",
-						"     asc(EcEventTime, true),",
 						"     asc(ecEventGkey, true),",
+						"     asc(EcEventTime, true),",
 						"     eventTypeDescription_nxt = lead(eventTypeDescription),",
 						"          eventTypeDescription_lag = lag(eventTypeDescription)) ~> window1",
 						"window1 derive(jobStep = iif(eventTypeDescription == 'TVDR',\r",
@@ -55834,6 +56398,289 @@
 						"     format: 'delta',",
 						"     fileSystem: 'malta',",
 						"     folderPath: 'gold/jobstep_missed',",
+						"     mergeSchema: true,",
+						"     autoCompact: true,",
+						"     optimizedWrite: true,",
+						"     vacuum: 0,",
+						"     deletable: false,",
+						"     insertable: false,",
+						"     updateable: false,",
+						"     upsertable: true,",
+						"     keys:['ecEventGkey'],",
+						"     umask: 0777,",
+						"     preCommands: [],",
+						"     postCommands: [],",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> sink1"
+					]
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('workspaceId'), '/linkedServices/linkedService1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/MALTA_jobstep_Missed_copy1')]",
+			"type": "Microsoft.Synapse/workspaces/dataflows",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "source1"
+						},
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "xpseceuser"
+						}
+					],
+					"sinks": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "filter1"
+						},
+						{
+							"name": "window1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "AlterRow1"
+						},
+						{
+							"name": "join1"
+						},
+						{
+							"name": "select1"
+						},
+						{
+							"name": "aggregate1"
+						},
+						{
+							"name": "derivedColumn2"
+						},
+						{
+							"name": "filter2"
+						},
+						{
+							"name": "select2"
+						},
+						{
+							"name": "derivedColumn4"
+						}
+					],
+					"scriptLines": [
+						"source(output(",
+						"          ecEventGkey as long,",
+						"          yardGkey as long,",
+						"          YardID as string,",
+						"          FcyID as string,",
+						"          cheKind as string,",
+						"          cheName as string,",
+						"          cheID as long,",
+						"          type as short,",
+						"          subType as short,",
+						"          typeDescription as string,",
+						"          fromCheIdName as short,",
+						"          ToCheIdName as short,",
+						"          unitIdName as string,",
+						"          powName as string,",
+						"          poolName as string,",
+						"          workQueue as string,",
+						"          travelDistance as short,",
+						"          moveKind as string,",
+						"          isTwin as boolean,",
+						"          startDistance as short,",
+						"          unitReference as string,",
+						"          tranId as string,",
+						"          locType as string,",
+						"          locId as string,",
+						"          locSlot as string,",
+						"          opsPosId as string,",
+						"          unladenLoctype as string,",
+						"          unladenLocId as string,",
+						"          unladenLocSlot as string,",
+						"          ladenLoctype as string,",
+						"          ladenLocId as string,",
+						"          laden_LocSlot as string,",
+						"          operatorName as string,",
+						"          EcEventTime as timestamp,",
+						"          Year as integer,",
+						"          Month as integer,",
+						"          Week as integer",
+						"     ),",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'delta',",
+						"     fileSystem: 'malta',",
+						"     folderPath: 'silver/ecevents') ~> source1",
+						"source(output(",
+						"          GKEY as long,",
+						"          USER_ID as string,",
+						"          NAME as string,",
+						"          YARD as integer",
+						"     ),",
+						"     useSchema: false,",
+						"     allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     ignoreNoFilesFound: false,",
+						"     format: 'delimited',",
+						"     fileSystem: 'malta',",
+						"     folderPath: 'bronze/xpsecuser',",
+						"     columnDelimiter: ',',",
+						"     escapeChar: '\\\\',",
+						"     quoteChar: '\\\"',",
+						"     columnNamesAsHeader: true) ~> xpseceuser",
+						"select2 filter(not(isNull(ecEventGkey)) && cheKind==\"ITV\" && (eventTypeDescription==\"TVCO\" ||eventTypeDescription==\"AYCO\" || eventTypeDescription==\"TVDR\" || eventTypeDescription==\"AVDR\" || eventTypeDescription==\"AVCO\" || eventTypeDescription==\"TYDR\" || eventTypeDescription==\"AYDR\" ) && (moveKind==\"DSCH\"||moveKind==\"LOAD\")) ~> filter1",
+						"derivedColumn4 window(over(cheID),",
+						"     asc(ecEventGkey, true),",
+						"     asc(EcEventTime, true),",
+						"     eventTypeDescription_nxt = lead(eventTypeDescription),",
+						"          eventTypeDescription_lag = lag(eventTypeDescription),",
+						"          Qc_nxt = lead(powName),",
+						"          Qc_lag = lag(powName),",
+						"          Vessel_nxt = lead(Vessel),",
+						"          Vessel_lag = lag(Vessel)) ~> window1",
+						"window1 derive(jobStep = iif(eventTypeDescription == 'TVDR',\r",
+						"    iif(eventTypeDescription_nxt == 'AVDR' && eventTypeDescription_lag == 'AYCO', 1, 0),\r",
+						"    iif(eventTypeDescription == 'TYDR',\r",
+						"        iif(eventTypeDescription_nxt == 'AYDR' && eventTypeDescription_lag == 'AVCO', 1, 0),\r",
+						"        toInteger(null())\r",
+						"    )\r",
+						"),",
+						"          Types = case(\r",
+						"    eventTypeDescription == 'TVDR', \r",
+						"        iif((eventTypeDescription_nxt != 'AVDR' || isNull(eventTypeDescription_nxt)) && (eventTypeDescription_lag != 'AYCO' || isNull(eventTypeDescription_lag)), 'Miss at Vessel and Row',\r",
+						"        iif(eventTypeDescription_nxt != 'AVDR' || isNull(eventTypeDescription_nxt), 'Load-Miss Arrive at Vessel',\r",
+						"        iif(eventTypeDescription_lag != 'AYCO' || isNull(eventTypeDescription_lag), 'Load-Miss Arrive at Row', 'No Violation'))),\r",
+						"    \r",
+						"    eventTypeDescription == 'TYDR', \r",
+						"        iif((eventTypeDescription_nxt != 'AYDR' || isNull(eventTypeDescription_nxt)) && (eventTypeDescription_lag != 'AVCO' || isNull(eventTypeDescription_lag)), 'Miss at Vessel and Row',\r",
+						"        iif(eventTypeDescription_nxt != 'AYDR' || isNull(eventTypeDescription_nxt), 'DSCH-Miss Arrive at Row',\r",
+						"        iif(eventTypeDescription_lag != 'AVCO' || isNull(eventTypeDescription_lag), 'DSCH-Miss Arrive at Vessel', 'No Violation'))),\r",
+						"    \r",
+						"    toString(null())\r",
+						"),",
+						"          operatorName = regexReplace(operatorName, `[^a-zA-Z0-9]`, ''),",
+						"          Block = left(split(locSlot, \".\")[1], 2),",
+						"          {Vessel Violation} = iif(eventTypeDescription == 'TYDR',\r",
+						"        iif(Vessel == Vessel_lag , 0, 1),\r",
+						"        toInteger(null())\r",
+						"    )) ~> derivedColumn1",
+						"select1 alterRow(upsertIf(true())) ~> AlterRow1",
+						"derivedColumn1, filter2 join(operatorName == USER_ID,",
+						"     joinType:'left',",
+						"     matchType:'exact',",
+						"     ignoreSpaces: false,",
+						"     broadcast: 'auto')~> join1",
+						"join1 select(mapColumn(",
+						"          ecEventGkey,",
+						"          yardGkey,",
+						"          YardID,",
+						"          FcyID,",
+						"          cheKind,",
+						"          CHE_Name = cheName,",
+						"          eventType = type,",
+						"          eventSubType = subType,",
+						"          eventTypeDescription,",
+						"          unit,",
+						"          pow = powName,",
+						"          pool = poolName,",
+						"          travelDistance,",
+						"          moveKind,",
+						"          startDistance,",
+						"          EcEventTime,",
+						"          cheID,",
+						"          Year,",
+						"          Month,",
+						"          Week,",
+						"          OperatorID = operatorName,",
+						"          eventTypeDescription_lag,",
+						"          eventTypeDescription_nxt,",
+						"          OperatorName = NAME,",
+						"          jobStep,",
+						"          Vessel_nxt,",
+						"          Vessel,",
+						"          Vessel_lag,",
+						"          Qc_nxt,",
+						"          Qc_lag,",
+						"          vessel_violation = {Vessel Violation},",
+						"          Types,",
+						"          locSlot,",
+						"          Block",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select1",
+						"derivedColumn2 aggregate(groupBy(USER_ID),",
+						"     NAME = last(NAME)) ~> aggregate1",
+						"xpseceuser derive(USER_ID = regexReplace(USER_ID, `[^a-zA-Z0-9]`, ''),",
+						"          NAME = regexReplace(NAME, `[^a-zA-Z0-9]`, ' ')) ~> derivedColumn2",
+						"aggregate1 filter(not(isNull(USER_ID))) ~> filter2",
+						"source1 select(mapColumn(",
+						"          ecEventGkey,",
+						"          yardGkey,",
+						"          YardID,",
+						"          FcyID,",
+						"          cheKind,",
+						"          cheName,",
+						"          cheID,",
+						"          type,",
+						"          subType,",
+						"          eventTypeDescription = typeDescription,",
+						"          fromCheIdName,",
+						"          ToCheIdName,",
+						"          unit = unitIdName,",
+						"          powName,",
+						"          poolName,",
+						"          workQueue,",
+						"          travelDistance,",
+						"          moveKind,",
+						"          isTwin,",
+						"          startDistance,",
+						"          unitReference,",
+						"          tranId,",
+						"          locType,",
+						"          locId,",
+						"          locSlot,",
+						"          opsPosId,",
+						"          unladenLoctype,",
+						"          unladenLocId,",
+						"          unladenLocSlot,",
+						"          ladenLoctype,",
+						"          ladenLocId,",
+						"          laden_LocSlot,",
+						"          operatorName,",
+						"          EcEventTime,",
+						"          Year,",
+						"          Month,",
+						"          Week",
+						"     ),",
+						"     skipDuplicateMapInputs: true,",
+						"     skipDuplicateMapOutputs: true) ~> select2",
+						"filter1 derive(Vessel = iif(     instr(workQueue, '-') > 0,     substring(workQueue, 1, instr(workQueue, '-') - 1),     workQueue )) ~> derivedColumn4",
+						"AlterRow1 sink(allowSchemaDrift: true,",
+						"     validateSchema: false,",
+						"     format: 'delta',",
+						"     fileSystem: 'malta',",
+						"     folderPath: 'gold/jobstep_missed_upd',",
 						"     mergeSchema: true,",
 						"     autoCompact: true,",
 						"     optimizedWrite: true,",
@@ -84156,6 +85003,61 @@
 						}
 					],
 					"script": "source(output(\n\t\t{Complex Id} as string,\n\t\t{Facility Id} as string,\n\t\t{Carrier Visit Id} as string,\n\t\tPhase as string,\n\t\t{Visit Nbr} as string,\n\t\t{Carrier Mode} as string,\n\t\tATA as string,\n\t\tATD as string,\n\t\tETA as string,\n\t\tETD as string,\n\t\t{Operator Line Id} as string,\n\t\t{Operator Line Role} as string,\n\t\t{Operator Line Name} as string,\n\t\t{Time First Availabilty} as string,\n\t\t{Time Discharge Complete} as string,\n\t\t{Service Id} as string,\n\t\t{Service Name} as string,\n\t\t{Vessel Id} as string,\n\t\t{IB VYG} as string,\n\t\t{OB VYG} as string,\n\t\t{Carrier Name} as string,\n\t\t{Vessel Class} as string,\n\t\t{Published ETA} as string,\n\t\t{Published ETD} as string,\n\t\t{Start Work} as string,\n\t\t{End Work} as string,\n\t\t{Begin Receive_Date} as string,\n\t\t{Cargo Cutoff Date} as string,\n\t\t{Hazard Cutoff Date} as string,\n\t\t{Reefer Cutoff Date} as string,\n\t\t{Labor On Board Date} as string,\n\t\t{Labor Off Board Date} as string,\n\t\t{Off Port Arrival Date} as string,\n\t\t{Off Port Departure} as string,\n\t\t{Pilot On Board Date} as string,\n\t\t{Pilot Off Board Date} as string,\n\t\t{Est BBK Discharge} as string,\n\t\t{Est BBK Load} as string,\n\t\t{Est Load} as string,\n\t\t{Est Discharge} as string,\n\t\t{Est Restow} as string,\n\t\t{Est Shift} as string,\n\t\tvvFlexString01 as string,\n\t\tvvFlexString02 as string,\n\t\tvvFlexString03 as string,\n\t\tvvFlexString04 as string,\n\t\tvvFlexString05 as string,\n\t\tvvFlexString06 as string,\n\t\tvvFlexString07 as string,\n\t\tvvFlexString08 as string,\n\t\tvvFlexDate01 as string,\n\t\tvvFlexDate02 as string,\n\t\tvvFlexDate03 as string,\n\t\tvvFlexDate04 as string,\n\t\tvvFlexDate05 as string,\n\t\tvvFlexDate06 as string,\n\t\tvvFlexDate07 as string,\n\t\tvvFlexDate08 as string,\n\t\t{Carrier Visit Key} as string,\n\t\t{Vessel Classification} as string,\n\t\t{Vessel Class Length Overall cm} as string,\n\t\t{Vessel Class Beam cm} as string,\n\t\t{Vessel TEU Capacity} as string,\n\t\t{Lloyds Code} as string\n\t),\n\tuseSchema: false,\n\tallowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: true,\n\tmoveFiles: ['bronze/vesselvisits/load','bronze/vesselvisits/archive'],\n\tformat: 'delimited',\n\tfileSystem: 'mct',\n\tfolderPath: 'bronze/vesselvisits/load/',\n\tcolumnDelimiter: ',',\n\tescapeChar: '\\\\',\n\tquoteChar: '\\\"',\n\tcolumnNamesAsHeader: true,\n\tdateFormats: ['dd-MM-yyyy'],\n\ttimestampFormats: ['yyyy-MM-dd\\'T\\'HH:mm:ss.SSS\\'Z\\'','yyyy-MM-dd\\'T\\'HH:mm:ss\\'Z\\''],\n\tmode: 'read') ~> vesselvisits\nSelect2 select(mapColumn(\n\t\teach(match(true()),\n\t\t\tregexReplace($$,' ','_') = $$)\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select1\nderivedColumn1 aggregate(groupBy(Hash_Col),\n\teach(match(name!='Hash_Col'), $$ = first($$))) ~> Aggregate1\nvesselvisits select(mapColumn(\n\t\teach(match(/* All input columns */true()),\n\t\t\t/* Input name */$$ = $$)\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select2\nfilter1 alterRow(upsertIf(true())) ~> AlterRow1\nAggregate1 filter(not(isNull(Hash_Col))) ~> filter1\nSelect1 derive(Hash_Col = md5(\r\n    toString(Carrier_Visit_Key) + \r\n    coalesce(ATA, '') + \r\n    coalesce(ATD, '') + \r\n    coalesce(ETA, '') + \r\n    coalesce(ETD, '') +\r\n    coalesce(Phase, '')\r\n),\n\t\tLoadedDate = currentTimestamp()) ~> derivedColumn1\nAlterRow1 sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tformat: 'delta',\n\tfileSystem: 'mct',\n\tfolderPath: 'silver/vesselvisits_1',\n\tmergeSchema: false,\n\tautoCompact: false,\n\toptimizedWrite: false,\n\tvacuum: 0,\n\tdeletable: false,\n\tinsertable: false,\n\tupdateable: false,\n\tupsertable: true,\n\tkeys:['Hash_Col'],\n\tumask: 0022,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> VesselVisit"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('workspaceId'), '/linkedServices/linkedService1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/VesselVisits_MICTSL')]",
+			"type": "Microsoft.Synapse/workspaces/dataflows",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "vesselvisits"
+						}
+					],
+					"sinks": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "VesselVisit"
+						}
+					],
+					"transformations": [
+						{
+							"name": "Select1"
+						},
+						{
+							"name": "Aggregate1"
+						},
+						{
+							"name": "Select2"
+						},
+						{
+							"name": "AlterRow1"
+						},
+						{
+							"name": "filter1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "filter2"
+						}
+					],
+					"script": "source(output(\n\t\t{Complex Id} as string,\n\t\t{Facility Id} as string,\n\t\t{Carrier Visit Id} as string,\n\t\tPhase as string,\n\t\t{Visit Nbr} as string,\n\t\t{Carrier Mode} as string,\n\t\tATA as string,\n\t\tATD as string,\n\t\tETA as string,\n\t\tETD as string,\n\t\t{Operator Line Id} as string,\n\t\t{Operator Line Role} as string,\n\t\t{Operator Line Name} as string,\n\t\t{Time First Availabilty} as string,\n\t\t{Time Discharge Complete} as string,\n\t\t{Service Id} as string,\n\t\t{Service Name} as string,\n\t\t{Vessel Id} as string,\n\t\t{IB VYG} as string,\n\t\t{OB VYG} as string,\n\t\t{Carrier Name} as string,\n\t\t{Vessel Class} as string,\n\t\t{Published ETA} as string,\n\t\t{Published ETD} as string,\n\t\t{Start Work} as string,\n\t\t{End Work} as string,\n\t\t{Begin Receive_Date} as string,\n\t\t{Cargo Cutoff Date} as string,\n\t\t{Hazard Cutoff Date} as string,\n\t\t{Reefer Cutoff Date} as string,\n\t\t{Labor On Board Date} as string,\n\t\t{Labor Off Board Date} as string,\n\t\t{Off Port Arrival Date} as string,\n\t\t{Off Port Departure} as string,\n\t\t{Pilot On Board Date} as string,\n\t\t{Pilot Off Board Date} as string,\n\t\t{Est BBK Discharge} as string,\n\t\t{Est BBK Load} as string,\n\t\t{Est Load} as string,\n\t\t{Est Discharge} as string,\n\t\t{Est Restow} as string,\n\t\t{Est Shift} as string,\n\t\tvvFlexString01 as string,\n\t\tvvFlexString02 as string,\n\t\tvvFlexString03 as string,\n\t\tvvFlexString04 as string,\n\t\tvvFlexString05 as string,\n\t\tvvFlexString06 as string,\n\t\tvvFlexString07 as string,\n\t\tvvFlexString08 as string,\n\t\tvvFlexDate01 as string,\n\t\tvvFlexDate02 as string,\n\t\tvvFlexDate03 as string,\n\t\tvvFlexDate04 as string,\n\t\tvvFlexDate05 as string,\n\t\tvvFlexDate06 as string,\n\t\tvvFlexDate07 as string,\n\t\tvvFlexDate08 as string,\n\t\t{Carrier Visit Key} as integer,\n\t\t{Vessel Classification} as string,\n\t\t{Vessel Class Length Overall cm} as string,\n\t\t{Vessel Class Beam cm} as string,\n\t\t{Vessel TEU Capacity} as string,\n\t\t{Lloyds Code} as string\n\t),\n\tuseSchema: false,\n\tallowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: true,\n\tmoveFiles: ['bronze/vesselvisits/load','bronze/vesselvisits/archive'],\n\tformat: 'delimited',\n\tfileSystem: 'mictsl',\n\tfolderPath: 'bronze/vesselvisits/load/',\n\tcolumnDelimiter: '\\t',\n\tescapeChar: '\\\\',\n\tquoteChar: '\\\"',\n\tcolumnNamesAsHeader: true,\n\tdateFormats: ['dd-MM-yyyy'],\n\ttimestampFormats: ['yyyy-MM-dd\\'T\\'HH:mm:ss.SSS\\'Z\\'','yyyy-MM-dd\\'T\\'HH:mm:ss\\'Z\\''],\n\tmode: 'read') ~> vesselvisits\nSelect2 select(mapColumn(\n\t\teach(match(true()),\n\t\t\tregexReplace($$,' ','_') = $$)\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select1\nderivedColumn1 aggregate(groupBy(Hash_Col),\n\teach(match(name!='Hash_Col'), $$ = first($$))) ~> Aggregate1\nfilter2 select(mapColumn(\n\t\teach(match(/* All input columns */true()),\n\t\t\t/* Input name */$$ = $$)\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select2\nfilter1 alterRow(upsertIf(true())) ~> AlterRow1\nAggregate1 filter(not(isNull(Hash_Col))) ~> filter1\nSelect1 derive(Hash_Col = md5(\r\n    toString(Carrier_Visit_Key) + \r\n    coalesce(ATA, '') + \r\n    coalesce(ATD, '') + \r\n    coalesce(ETA, '') + \r\n    coalesce(ETD, '') +\r\n    coalesce(Phase, '')\r\n),\n\t\tLoadedDate = currentTimestamp()) ~> derivedColumn1\nvesselvisits filter({Facility Id} == 'MICTSL') ~> filter2\nAlterRow1 sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tformat: 'delta',\n\tfileSystem: 'mictsl',\n\tfolderPath: 'silver/vesselvisits',\n\tmergeSchema: false,\n\tautoCompact: false,\n\toptimizedWrite: false,\n\tvacuum: 0,\n\tdeletable: false,\n\tinsertable: false,\n\tupdateable: false,\n\tupsertable: true,\n\tkeys:['Hash_Col'],\n\tumask: 0022,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> VesselVisit"
 				}
 			},
 			"dependsOn": [
@@ -135827,7 +136729,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "b52d05af-65e5-4a3e-a7b9-26b3e5b77814"
+						"spark.autotune.trackingId": "c822bd30-9a81-475f-9d3a-874d47f88a5e"
 					}
 				},
 				"metadata": {
@@ -135874,7 +136776,7 @@
 							"RUN_ID    = datetime.utcnow().strftime(\"%Y%m%d_%H%M%S\")\n",
 							"# ── Storage ────────────────────────────────────────────────────────────────────\n",
 							"STORAGE_ACCOUNT = \"navispowerbidatastorage2\"\n",
-							"CONTAINER       = \"adani-ct03\"   # <-- adjust to this terminal's container\n",
+							"CONTAINER       = \"mundra-ct03\"   # <-- adjust to this terminal's container\n",
 							"\n",
 							"BRONZE_PATH = (\n",
 							"    f\"abfss://{CONTAINER}@{STORAGE_ACCOUNT}.dfs.core.windows.net/\"\n",
@@ -136709,7 +137611,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "fd03f3ad-d0f3-446f-9a71-bdd4d6efbc5c"
+						"spark.autotune.trackingId": "31867254-8754-4c68-921c-1d41351d2968"
 					}
 				},
 				"metadata": {
@@ -136734,15 +137636,13 @@
 						"sparkVersion": "3.4",
 						"nodeCount": 10,
 						"cores": 8,
-						"memory": 56,
-						"automaticScaleJobs": true
+						"memory": 56
 					},
 					"sessionKeepAliveTimeout": 30
 				},
 				"cells": [
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# ── Cell 1: Config ─────────────────────────────────────────────────────────────\n",
 							"STORAGE_ACCOUNT = \"navispowerbidatastorage2\"\n",
@@ -136773,7 +137673,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# ── Cell 2: Read old + new, map old -> new ────────────────────────────────────\n",
 							"from pyspark.sql import functions as F\n",
@@ -136881,7 +137780,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# ── Cell 3: Transform exactly like EcEvents_CT04 ──────────────────────────────\n",
 							"YARD_SLOT_RE = r\"^(\\d?[A-Z]{1,2})(\\d{2,3})([A-Z])\\.(\\d{1,2})$\"\n",
@@ -136939,7 +137837,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# ── Cell 4: Diagnostics (overlap, timestamp seconds, distance clipping) ───────\n",
 							"tgt_df = target.toDF()\n",
@@ -136980,7 +137877,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# ── Cell 5: MERGE into new silver ─────────────────────────────────────────────\n",
 							"if DRY_RUN:\n",
@@ -137005,7 +137901,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# ── Cell 6: Post-check + release the session ──────────────────────────────────\n",
 							"result = spark.read.format(\"delta\").load(NEW_SILVER_PATH)\n",
@@ -140310,7 +141205,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "6af8c3f4-f79c-41f3-a0b2-29ecc8941f47"
+						"spark.autotune.trackingId": "998ecfbd-3d42-484a-93af-7426fc2b9ba1"
 					}
 				},
 				"metadata": {
@@ -140335,8 +141230,7 @@
 						"sparkVersion": "3.4",
 						"nodeCount": 10,
 						"cores": 8,
-						"memory": 56,
-						"automaticScaleJobs": true
+						"memory": 56
 					},
 					"sessionKeepAliveTimeout": 30
 				},
@@ -140399,7 +141293,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[2]:\n",
 							"\n",
@@ -140417,7 +141310,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[3]:\n",
 							"\n",
@@ -140463,7 +141355,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[4]:\n",
 							"\n",
@@ -140527,7 +141418,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[5]:\n",
 							"\n",
@@ -140654,7 +141544,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[6]:\n",
 							"\n",
@@ -140716,7 +141605,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[7]:\n",
 							"\n",
@@ -140847,7 +141735,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[9]:\n",
 							"\n",
@@ -140889,7 +141776,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[10]:\n",
 							"\n",
@@ -141586,7 +142472,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "4ae0c97e-552d-419a-ac33-6ae5cbbee748"
+						"spark.autotune.trackingId": "9fa0b5a3-e82d-4e3f-8a67-5cfdf17cb38e"
 					}
 				},
 				"metadata": {
@@ -141611,15 +142497,13 @@
 						"sparkVersion": "3.4",
 						"nodeCount": 10,
 						"cores": 8,
-						"memory": 56,
-						"automaticScaleJobs": true
+						"memory": 56
 					},
 					"sessionKeepAliveTimeout": 30
 				},
 				"cells": [
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"#!/usr/bin/env python\n",
 							"# coding: utf-8\n",
@@ -141669,7 +142553,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[2]:\n",
 							"\n",
@@ -141708,7 +142591,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[3]:\n",
 							"\n",
@@ -141808,7 +142690,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[4]:\n",
 							"\n",
@@ -141888,7 +142769,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[5]:\n",
 							"\n",
@@ -141954,7 +142834,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[6]:\n",
 							"\n",
@@ -142042,7 +142921,6 @@
 					},
 					{
 						"cell_type": "code",
-						"metadata": {},
 						"source": [
 							"# In[8]:\n",
 							"\n",
@@ -153747,7 +154625,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "78f78d92-de3f-4149-bdda-6abdcc4e9682"
+						"spark.autotune.trackingId": "df5cc300-406f-4914-bc88-f22cae6c07ff"
 					}
 				},
 				"metadata": {
@@ -153781,9 +154659,9 @@
 						"cell_type": "code",
 						"source": [
 							"# ===== Parameters =====\n",
-							"STORAGE = \"abfss://adani-ct03@navispowerbidatastorage2.dfs.core.windows.net\"\n",
+							"STORAGE = \"abfss://mundra-ct03@navispowerbidatastorage2.dfs.core.windows.net\"\n",
 							"EC_PATH = f\"{STORAGE}/silver/ecevents\"\n",
-							"MH_PATH = f\"abfss://mundra-ct03@navispowerbidatastorage2.dfs.core.windows.net/silver/moves\"\n",
+							"MH_PATH = f\"{STORAGE}/silver/moves\"\n",
 							"SOURCE_FORMAT = \"delta\"            # change to \"parquet\" if silver is plain parquet\n",
 							"OUTPUT_BASE = f\"{STORAGE}/gold/tto_dispatch_violations\"   # confirm gold location\n",
 							"\n",
@@ -156379,61 +157257,6 @@
 			},
 			"dependsOn": [],
 			"location": "westus"
-		},
-		{
-			"name": "[concat(parameters('workspaceName'), '/VesselVisits_MICTSL')]",
-			"type": "Microsoft.Synapse/workspaces/dataflows",
-			"apiVersion": "2019-06-01-preview",
-			"properties": {
-				"type": "MappingDataFlow",
-				"typeProperties": {
-					"sources": [
-						{
-							"linkedService": {
-								"referenceName": "linkedService1",
-								"type": "LinkedServiceReference"
-							},
-							"name": "vesselvisits"
-						}
-					],
-					"sinks": [
-						{
-							"linkedService": {
-								"referenceName": "linkedService1",
-								"type": "LinkedServiceReference"
-							},
-							"name": "VesselVisit"
-						}
-					],
-					"transformations": [
-						{
-							"name": "Select1"
-						},
-						{
-							"name": "Aggregate1"
-						},
-						{
-							"name": "Select2"
-						},
-						{
-							"name": "AlterRow1"
-						},
-						{
-							"name": "filter1"
-						},
-						{
-							"name": "derivedColumn1"
-						},
-						{
-							"name": "filter2"
-						}
-					],
-					"script": "source(output(\n\t\t{Complex Id} as string,\n\t\t{Facility Id} as string,\n\t\t{Carrier Visit Id} as string,\n\t\tPhase as string,\n\t\t{Visit Nbr} as string,\n\t\t{Carrier Mode} as string,\n\t\tATA as string,\n\t\tATD as string,\n\t\tETA as string,\n\t\tETD as string,\n\t\t{Operator Line Id} as string,\n\t\t{Operator Line Role} as string,\n\t\t{Operator Line Name} as string,\n\t\t{Time First Availabilty} as string,\n\t\t{Time Discharge Complete} as string,\n\t\t{Service Id} as string,\n\t\t{Service Name} as string,\n\t\t{Vessel Id} as string,\n\t\t{IB VYG} as string,\n\t\t{OB VYG} as string,\n\t\t{Carrier Name} as string,\n\t\t{Vessel Class} as string,\n\t\t{Published ETA} as string,\n\t\t{Published ETD} as string,\n\t\t{Start Work} as string,\n\t\t{End Work} as string,\n\t\t{Begin Receive_Date} as string,\n\t\t{Cargo Cutoff Date} as string,\n\t\t{Hazard Cutoff Date} as string,\n\t\t{Reefer Cutoff Date} as string,\n\t\t{Labor On Board Date} as string,\n\t\t{Labor Off Board Date} as string,\n\t\t{Off Port Arrival Date} as string,\n\t\t{Off Port Departure} as string,\n\t\t{Pilot On Board Date} as string,\n\t\t{Pilot Off Board Date} as string,\n\t\t{Est BBK Discharge} as string,\n\t\t{Est BBK Load} as string,\n\t\t{Est Load} as string,\n\t\t{Est Discharge} as string,\n\t\t{Est Restow} as string,\n\t\t{Est Shift} as string,\n\t\tvvFlexString01 as string,\n\t\tvvFlexString02 as string,\n\t\tvvFlexString03 as string,\n\t\tvvFlexString04 as string,\n\t\tvvFlexString05 as string,\n\t\tvvFlexString06 as string,\n\t\tvvFlexString07 as string,\n\t\tvvFlexString08 as string,\n\t\tvvFlexDate01 as string,\n\t\tvvFlexDate02 as string,\n\t\tvvFlexDate03 as string,\n\t\tvvFlexDate04 as string,\n\t\tvvFlexDate05 as string,\n\t\tvvFlexDate06 as string,\n\t\tvvFlexDate07 as string,\n\t\tvvFlexDate08 as string,\n\t\t{Carrier Visit Key} as integer,\n\t\t{Vessel Classification} as string,\n\t\t{Vessel Class Length Overall cm} as string,\n\t\t{Vessel Class Beam cm} as string,\n\t\t{Vessel TEU Capacity} as string,\n\t\t{Lloyds Code} as string\n\t),\n\tuseSchema: false,\n\tallowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: true,\n\tmoveFiles: ['bronze/vesselvisits/load','bronze/vesselvisits/archive'],\n\tformat: 'delimited',\n\tfileSystem: 'mictsl',\n\tfolderPath: 'bronze/vesselvisits/load/',\n\tcolumnDelimiter: '\\t',\n\tescapeChar: '\\\\',\n\tquoteChar: '\\\"',\n\tcolumnNamesAsHeader: true,\n\tdateFormats: ['dd-MM-yyyy'],\n\ttimestampFormats: ['yyyy-MM-dd\\'T\\'HH:mm:ss.SSS\\'Z\\'','yyyy-MM-dd\\'T\\'HH:mm:ss\\'Z\\''],\n\tmode: 'read') ~> vesselvisits\nSelect2 select(mapColumn(\n\t\teach(match(true()),\n\t\t\tregexReplace($$,' ','_') = $$)\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select1\nderivedColumn1 aggregate(groupBy(Hash_Col),\n\teach(match(name!='Hash_Col'), $$ = first($$))) ~> Aggregate1\nfilter2 select(mapColumn(\n\t\teach(match(/* All input columns */true()),\n\t\t\t/* Input name */$$ = $$)\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select2\nfilter1 alterRow(upsertIf(true())) ~> AlterRow1\nAggregate1 filter(not(isNull(Hash_Col))) ~> filter1\nSelect1 derive(Hash_Col = md5(\r\n    toString(Carrier_Visit_Key) + \r\n    coalesce(ATA, '') + \r\n    coalesce(ATD, '') + \r\n    coalesce(ETA, '') + \r\n    coalesce(ETD, '') +\r\n    coalesce(Phase, '')\r\n),\n\t\tLoadedDate = currentTimestamp()) ~> derivedColumn1\nvesselvisits filter({Facility Id} == 'MICTSL') ~> filter2\nAlterRow1 sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tformat: 'delta',\n\tfileSystem: 'mictsl',\n\tfolderPath: 'silver/vesselvisits',\n\tmergeSchema: false,\n\tautoCompact: false,\n\toptimizedWrite: false,\n\tvacuum: 0,\n\tdeletable: false,\n\tinsertable: false,\n\tupdateable: false,\n\tupsertable: true,\n\tkeys:['Hash_Col'],\n\tumask: 0022,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> VesselVisit"
-				}
-			},
-			"dependsOn": [
-				"[concat(variables('workspaceId'), '/linkedServices/linkedService1')]"
-			]
 		}
 	]
 }
