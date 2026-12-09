@@ -20,7 +20,7 @@
 				"spark.dynamicAllocation.enabled": "true",
 				"spark.dynamicAllocation.minExecutors": "1",
 				"spark.dynamicAllocation.maxExecutors": "3",
-				"spark.autotune.trackingId": "40932ca4-1bd6-482a-83e1-78091dfde339"
+				"spark.autotune.trackingId": "b4d50398-874f-46b9-8b1d-78247854727f"
 			}
 		},
 		"metadata": {
@@ -56,7 +56,7 @@
 				"source": [
 					"# ===== Parameters =====\n",
 					"STORAGE = \"abfss://mundra-ct04@navispowerbidatastorage2.dfs.core.windows.net\"\n",
-					"EC_PATH = f\"{STORAGE}/silver/ecevents2\"\n",
+					"EC_PATH = f\"{STORAGE}/silver/ecevents\"\n",
 					"MH_PATH = f\"{STORAGE}/silver/moves\"\n",
 					"SOURCE_FORMAT = \"delta\"            # change to \"parquet\" if silver is plain parquet\n",
 					"OUTPUT_BASE = f\"{STORAGE}/gold/tto_dispatch_violations\"   # confirm gold location\n",
