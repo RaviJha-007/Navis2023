@@ -23094,6 +23094,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('workspaceId'), '/dataflows/Dual Cycling_mundra_ct04')]",
+				"[concat(variables('workspaceId'), '/integrationRuntimes/AutoResolveIntegrationRuntime')]",
 				"[concat(variables('workspaceId'), '/notebooks/MoveHistory_Silver_CT04')]",
 				"[concat(variables('workspaceId'), '/notebooks/tto_Violation_CT04')]",
 				"[concat(variables('workspaceId'), '/notebooks/EcEvents_CT04')]",
@@ -23241,7 +23242,7 @@
 						"userProperties": [],
 						"typeProperties": {
 							"dataflow": {
-								"referenceName": "Dual Cycling_mundra_ct04",
+								"referenceName": "Dual Cycling_mundra_ct04_old",
 								"type": "DataFlowReference",
 								"parameters": {},
 								"datasetParameters": {
@@ -23343,7 +23344,7 @@
 			},
 			"dependsOn": [
 				"[concat(variables('workspaceId'), '/dataflows/MoveSrc_mundra_ct04')]",
-				"[concat(variables('workspaceId'), '/dataflows/Dual Cycling_mundra_ct04')]",
+				"[concat(variables('workspaceId'), '/dataflows/Dual Cycling_mundra_ct04_old')]",
 				"[concat(variables('workspaceId'), '/dataflows/violations_mundra_ct04')]",
 				"[concat(variables('workspaceId'), '/dataflows/LadenUnladen_TimeDistance_DualyCycle_CT04')]"
 			]
@@ -37660,7 +37661,7 @@
 			]
 		},
 		{
-			"name": "[concat(parameters('workspaceName'), '/Dual Cycling_mundra_ct04')]",
+			"name": "[concat(parameters('workspaceName'), '/Dual Cycling_mundra_ct04_old')]",
 			"type": "Microsoft.Synapse/workspaces/dataflows",
 			"apiVersion": "2019-06-01-preview",
 			"properties": {
@@ -137326,7 +137327,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "442fa50c-959f-4a65-a367-d73501d7e4dd"
+						"spark.autotune.trackingId": "13bf16aa-4693-4ba8-b1b9-005d0b6ac93d"
 					}
 				},
 				"metadata": {
@@ -137351,13 +137352,15 @@
 						"sparkVersion": "3.4",
 						"nodeCount": 10,
 						"cores": 8,
-						"memory": 56
+						"memory": 56,
+						"automaticScaleJobs": true
 					},
 					"sessionKeepAliveTimeout": 30
 				},
 				"cells": [
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"# ## EcEvents_Silver\n",
 							"#\n",
@@ -137385,7 +137388,7 @@
 							")\n",
 							"SILVER_PATH = (\n",
 							"    f\"abfss://{CONTAINER}@{STORAGE_ACCOUNT}.dfs.core.windows.net/\"\n",
-							"    f\"silver/ecevents2/\"\n",
+							"    f\"silver/ecevents/\"\n",
 							")\n",
 							"\n",
 							"MERGE_KEY         = \"ec_event_gkey\"\n",
@@ -137411,19 +137414,21 @@
 							"print(f\"Full refresh: {FULL_REFRESH}\")"
 						],
 						"outputs": [],
-						"execution_count": 1
+						"execution_count": 6
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"from pyspark.sql import functions as F\n",
 							"from pyspark.sql.window import Window"
 						],
 						"outputs": [],
-						"execution_count": 2
+						"execution_count": 7
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"COLUMN_SPEC = [\n",
 							"    (\"ecEventGkey\",          \"ec_event_gkey\",        \"long\"),\n",
@@ -137516,10 +137521,11 @@
 							"    )"
 						],
 						"outputs": [],
-						"execution_count": 3
+						"execution_count": 8
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"from notebookutils import mssparkutils      # Fabric. On Databricks use dbutils.fs instead\n",
 							"\n",
@@ -137568,10 +137574,11 @@
 							"    print(f\"\\n⚠️  Columns in COLUMN_SPEC not found in bronze (will be skipped): {missing}\")"
 						],
 						"outputs": [],
-						"execution_count": 4
+						"execution_count": 9
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"# ── Select, rename & cast ─────────────────────────────────────────────────────\n",
 							"available = set(bronze.columns)\n",
@@ -137617,7 +137624,7 @@
 							"typed = typed.withColumn(\"row_hash\", F.xxhash64(*[F.col(c) for c in business_cols]))"
 						],
 						"outputs": [],
-						"execution_count": 5
+						"execution_count": 10
 					},
 					{
 						"cell_type": "code",
@@ -137668,10 +137675,11 @@
 							")"
 						],
 						"outputs": [],
-						"execution_count": 6
+						"execution_count": 11
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"# ── MERGE on ec_event_gkey (consecutive runs) ─────────────────────────────────\n",
 							"from delta.tables import DeltaTable\n",
@@ -137705,10 +137713,11 @@
 							""
 						],
 						"outputs": [],
-						"execution_count": 7
+						"execution_count": 12
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"# ── Archive processed files (only reached if the MERGE above succeeded) ───────\n",
 							"archived = 0\n",
@@ -137723,10 +137732,11 @@
 							""
 						],
 						"outputs": [],
-						"execution_count": 8
+						"execution_count": 13
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"result = spark.read.format(\"delta\").load(SILVER_PATH)\n",
 							"\n",
@@ -137740,7 +137750,7 @@
 							"result.printSchema()"
 						],
 						"outputs": [],
-						"execution_count": 9
+						"execution_count": 14
 					}
 				]
 			},
@@ -139176,7 +139186,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "ffd56685-9d40-49f5-8cae-fd755c1bedda"
+						"spark.autotune.trackingId": "ddae2fa5-a9f6-44dc-963e-dd95fa2625a1"
 					}
 				},
 				"metadata": {
@@ -156259,7 +156269,7 @@
 						"spark.dynamicAllocation.enabled": "true",
 						"spark.dynamicAllocation.minExecutors": "1",
 						"spark.dynamicAllocation.maxExecutors": "3",
-						"spark.autotune.trackingId": "40932ca4-1bd6-482a-83e1-78091dfde339"
+						"spark.autotune.trackingId": "b4d50398-874f-46b9-8b1d-78247854727f"
 					}
 				},
 				"metadata": {
@@ -156284,17 +156294,19 @@
 						"sparkVersion": "3.4",
 						"nodeCount": 10,
 						"cores": 8,
-						"memory": 56
+						"memory": 56,
+						"automaticScaleJobs": true
 					},
 					"sessionKeepAliveTimeout": 30
 				},
 				"cells": [
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"# ===== Parameters =====\n",
 							"STORAGE = \"abfss://mundra-ct04@navispowerbidatastorage2.dfs.core.windows.net\"\n",
-							"EC_PATH = f\"{STORAGE}/silver/ecevents2\"\n",
+							"EC_PATH = f\"{STORAGE}/silver/ecevents\"\n",
 							"MH_PATH = f\"{STORAGE}/silver/moves\"\n",
 							"SOURCE_FORMAT = \"delta\"            # change to \"parquet\" if silver is plain parquet\n",
 							"OUTPUT_BASE = f\"{STORAGE}/gold/tto_dispatch_violations\"   # confirm gold location\n",
@@ -156317,6 +156329,7 @@
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"from datetime import timedelta\n",
 							"from pyspark.sql import functions as F\n",
@@ -156516,6 +156529,7 @@
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"job_key = [\"che_name\", \"wa\"]\n",
 							"w_job = W.partitionBy(*job_key)\n",
@@ -156612,6 +156626,7 @@
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"unit_side = (jobs.filter(F.col(\"pickup_gkey\").isNotNull())\n",
 							"             .select(*job_key, F.lit(\"d\").alias(\"side\"),\n",
@@ -156781,6 +156796,7 @@
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"# ===== Cell 9: fact_jobs (all picked-up jobs) for Power BI =====\n",
 							"arr = (ec.filter(F.col(\"wa\").isNotNull() & F.col(\"event_type_desc\").isin(\"AYCO\", \"AVCO\", \"AVDR\", \"AYDR\"))\n",
@@ -156931,6 +156947,7 @@
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"WRITE_OUTPUT = True\n",
 							"print(START_DATE, END_DATE)\n",
@@ -156941,6 +156958,7 @@
 					},
 					{
 						"cell_type": "code",
+						"metadata": {},
 						"source": [
 							"if WRITE_OUTPUT:\n",
 							"    rw = f\"shift_date >= '{START_DATE}' AND shift_date < '{END_DATE}'\"\n",
@@ -157422,6 +157440,232 @@
 			},
 			"dependsOn": [],
 			"location": "westus"
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/Dual Cycling_mundra_ct04')]",
+			"type": "Microsoft.Synapse/workspaces/dataflows",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"type": "MappingDataFlow",
+				"typeProperties": {
+					"sources": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "source1"
+						}
+					],
+					"sinks": [
+						{
+							"linkedService": {
+								"referenceName": "linkedService1",
+								"type": "LinkedServiceReference"
+							},
+							"name": "sink1"
+						}
+					],
+					"transformations": [
+						{
+							"name": "filter1"
+						},
+						{
+							"name": "window1"
+						},
+						{
+							"name": "derivedColumn1"
+						},
+						{
+							"name": "AlterRow1"
+						},
+						{
+							"name": "aggregate1"
+						},
+						{
+							"name": "select1"
+						}
+					],
+					"script": "source(output(\n\t\tmve_gkey as long,\n\t\tunit_visit_gkey as long,\n\t\tunit_nbr as string,\n\t\tmove_kind as string,\n\t\tfrom_position_name as string,\n\t\tto_position_name as string,\n\t\tt_put as timestamp,\n\t\tt_dispatch as timestamp,\n\t\tt_fetch as timestamp,\n\t\tt_carry_complete as timestamp,\n\t\tt_discharge as timestamp,\n\t\tt_carry_dispatch as timestamp,\n\t\tt_carry_fetch_ready as timestamp,\n\t\tt_carry_put_ready as timestamp,\n\t\tdist_unladen as decimal(18,3),\n\t\tdist_laden as decimal(18,3),\n\t\trehandles as integer,\n\t\tcategory_id as string,\n\t\tfreight_kind_id as string,\n\t\tgross_wt_kg as decimal(18,3),\n\t\tvgm_wt_kg as decimal(18,3),\n\t\tequipment_type as string,\n\t\tequipment_class_iso as string,\n\t\tpod as string,\n\t\tpol as string,\n\t\tdeck_logic as string,\n\t\tweight_logic as string,\n\t\tusre as string,\n\t\tusrf as string,\n\t\tarrival_pos_loc_type as string,\n\t\tinbound_carrier_mode as string,\n\t\tarrival_mode_prelim as string,\n\t\tinbound_carrier_visit as string,\n\t\tinbound_service as string,\n\t\toutbound_carrier_visit as string,\n\t\toutbound_service as string,\n\t\tcarrier_visit_key as long,\n\t\tsection_factor as string,\n\t\tstacking_factor as string,\n\t\tspecial_stow_1 as string,\n\t\tspecial_stow_2 as string,\n\t\tspecial_stow_3 as string,\n\t\timdg_code as string,\n\t\thazard_un_numbers as string,\n\t\thazardous_flag as boolean,\n\t\trequires_power_flag as boolean,\n\t\toog_flag as boolean,\n\t\ttwin_fetch as byte,\n\t\ttwin_carry as byte,\n\t\ttwin_put as byte,\n\t\trestow_reason as string,\n\t\tpow as string,\n\t\tberth_id as string,\n\t\tcontainer_line_id as string,\n\t\tfetch_che_gkey as long,\n\t\tcarry_che_gkey as long,\n\t\tput_che_gkey as long,\n\t\tfetch_che_id as string,\n\t\tfetch_che_kind as string,\n\t\tfetch_che_operator_id as string,\n\t\tcarry_che_id as string,\n\t\tcarry_che_kind as string,\n\t\tcarry_che_operator_id as string,\n\t\tput_che_id as string,\n\t\tput_che_kind as string,\n\t\tput_che_operator_id as string,\n\t\tfacility_id as string,\n\t\tmove_date as date,\n\t\tfrom_loc_type as string,\n\t\tto_loc_type as string,\n\t\tfm_yard_block as string,\n\t\tfm_yard_bay as string,\n\t\tfm_yard_row as string,\n\t\tfm_yard_tier as short,\n\t\tfm_yard_parse_fail as boolean,\n\t\tto_yard_block as string,\n\t\tto_yard_bay as string,\n\t\tto_yard_row as string,\n\t\tto_yard_tier as short,\n\t\tto_yard_parse_fail as boolean,\n\t\trow_hash as long,\n\t\t{_silver_loaded_at} as timestamp\n\t),\n\tallowSchemaDrift: true,\n\tvalidateSchema: false,\n\tignoreNoFilesFound: false,\n\tformat: 'delta',\n\tfileSystem: 'mundra-ct04',\n\tfolderPath: 'silver/moves') ~> source1\nsource1 filter(equals(carry_che_kind,'ITV') && equals(isNull(carry_che_id),false()) && equals(isNull(t_carry_complete),false()) && (move_kind=='LOAD' || move_kind =='DSCH')) ~> filter1\naggregate1 window(over(carry_che_id),\n\tasc(t_carry_complete, true),\n\tstartRowOffset: -1L,\n\tendRowOffset: -1L,\n\tCarry_CHE_Id_PREV = lag(carry_che_id),\n\t\tEvent_Type_Id_PREV = lag(move_kind),\n\t\tt_carry_complete_PREV = lag(t_carry_complete)) ~> window1\nwindow1 derive(Cycle_Type = iif(carry_che_id==Carry_CHE_Id_PREV && dayOfYear(t_carry_complete)==dayOfYear(t_carry_complete_PREV),\r\n(\r\niif(move_kind=='LOAD',\r\niif(Event_Type_Id_PREV=='LOAD','Half Load Cycle','Discharge to Load Cycle'),\r\niif(Event_Type_Id_PREV=='DSCH','Half Discharge Cycle','Load to Discharge Cycle'))\r\n),\r\niif(move_kind=='LOAD','Half Load Cycle','Half Discharge Cycle'))) ~> derivedColumn1\nselect1 alterRow(upsertIf(true())) ~> AlterRow1\nfilter1 aggregate(groupBy(mve_gkey),\n\teach(match(name!='mve_gkey'), $$ = first($$))) ~> aggregate1\nderivedColumn1 select(mapColumn(\n\t\tmve_gkey,\n\t\tUnit_Nbr = unit_nbr,\n\t\tFacility_Id = facility_id,\n\t\tMove_Kind = move_kind,\n\t\tFrom_Location = from_position_name,\n\t\tTo_Location = to_position_name,\n\t\tCarry_CHE_Operator_Id = carry_che_operator_id,\n\t\tFetch_CHE_Operator_Id = fetch_che_operator_id,\n\t\tPut_CHE_Operator_Id = put_che_operator_id,\n\t\tFetch_CHE_Id = fetch_che_id,\n\t\tFetch_CHE_Kind = fetch_che_kind,\n\t\tCarry_CHE_Id = carry_che_id,\n\t\tCarry_CHE_Kind = carry_che_kind,\n\t\tPut_CHE_Id = put_che_id,\n\t\tPut_CHE_Kind = put_che_kind,\n\t\tt_carry_complete,\n\t\tt_put,\n\t\tt_fetch,\n\t\tdist_carry = dist_laden,\n\t\tdist_start = dist_unladen,\n\t\tCategory_Id = category_id,\n\t\tFreight_Kind_Id = freight_kind_id,\n\t\tpow,\n\t\tRehandles = rehandles,\n\t\tCarry_CHE_Id_PREV,\n\t\tEvent_Type_Id_PREV,\n\t\tCycle_Type\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> select1\nAlterRow1 sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tformat: 'delta',\n\tfileSystem: 'mundra-ct04',\n\tfolderPath: 'gold/dual_cycling',\n\tmergeSchema: true,\n\tautoCompact: true,\n\toptimizedWrite: true,\n\tvacuum: 0,\n\tdeletable: false,\n\tinsertable: false,\n\tupdateable: false,\n\tupsertable: true,\n\tkeys:['mve_gkey'],\n\tumask: 0777,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> sink1"
+				}
+			},
+			"dependsOn": [
+				"[concat(variables('workspaceId'), '/linkedServices/linkedService1')]"
+			]
+		},
+		{
+			"name": "[concat(parameters('workspaceName'), '/Malta_DSCH_ReAssigning_Decking')]",
+			"type": "Microsoft.Synapse/workspaces/notebooks",
+			"apiVersion": "2019-06-01-preview",
+			"properties": {
+				"nbformat": 4,
+				"nbformat_minor": 2,
+				"bigDataPool": {
+					"referenceName": "pbixpool",
+					"type": "BigDataPoolReference"
+				},
+				"sessionProperties": {
+					"driverMemory": "56g",
+					"driverCores": 8,
+					"executorMemory": "56g",
+					"executorCores": 8,
+					"numExecutors": 1,
+					"conf": {
+						"spark.dynamicAllocation.enabled": "true",
+						"spark.dynamicAllocation.minExecutors": "1",
+						"spark.dynamicAllocation.maxExecutors": "3",
+						"spark.autotune.trackingId": "f0951c83-227a-4c79-be30-237171893c25"
+					}
+				},
+				"metadata": {
+					"saveOutput": true,
+					"enableDebugMode": false,
+					"kernelspec": {
+						"name": "synapse_pyspark",
+						"display_name": "Synapse PySpark"
+					},
+					"language_info": {
+						"name": "python"
+					},
+					"a365ComputeOptions": {
+						"id": "/subscriptions/095c0f82-6a29-4db3-9f53-6808ff55fa13/resourceGroups/NavisBIAnalyticsPowerBiData2/providers/Microsoft.Synapse/workspaces/navispowerbidata2/bigDataPools/pbixpool",
+						"name": "pbixpool",
+						"type": "Spark",
+						"endpoint": "https://navispowerbidata2.dev.azuresynapse.net/livyApi/versions/2019-11-01-preview/sparkPools/pbixpool",
+						"auth": {
+							"type": "AAD",
+							"authResource": "https://dev.azuresynapse.net"
+						},
+						"sparkVersion": "3.4",
+						"nodeCount": 10,
+						"cores": 8,
+						"memory": 56,
+						"automaticScaleJobs": true
+					},
+					"sessionKeepAliveTimeout": 30
+				},
+				"cells": [
+					{
+						"cell_type": "code",
+						"metadata": {},
+						"source": [
+							"SOURCE_PATH = \"abfss://malta@navispowerbidatastorage2.dfs.core.windows.net/gold/deckings_status\"          # Delta source\n",
+							"TARGET_PATH = \"abfss://malta@navispowerbidatastorage2.dfs.core.windows.net/gold/decking_ctrla_changes\"\n",
+							"\n",
+							"VD_TYPES = [\"Vessel Discharge\", \"Vessel Discharge - Twin\"]\n",
+							"CA_TYPE  = \"User <Ctrl>-A\"\n",
+							"FAILED   = \"FAILED TO DECK !\"\n",
+							""
+						],
+						"outputs": [],
+						"execution_count": 1
+					},
+					{
+						"cell_type": "code",
+						"metadata": {},
+						"source": [
+							"from pyspark.sql import functions as F, Window as W\n",
+							"\n",
+							"raw = spark.read.format(\"delta\").load(SOURCE_PATH)\n",
+							"\n",
+							"base = (raw\n",
+							"    .filter(F.col(\"decking_type\").isin(VD_TYPES + [CA_TYPE]))\n",
+							"    .withColumn(\"event_ts\", F.to_timestamp(F.col(\"time_stamp\").cast(\"string\")))\n",
+							"    .withColumn(\"to_pos_slot\", F.trim(\"to_pos_slot\"))\n",
+							"    .withColumn(\"ev_key\", F.struct(\"event_ts\", \"gkey\")))      # orderable key: time, then gkey\n",
+							"\n",
+							"# Vessel Discharge / Twin cases, plus the key of the next discharge row for the same unit\n",
+							"w_unit = W.partitionBy(\"uyv_gkey\").orderBy(\"event_ts\", \"gkey\")\n",
+							"vd = (base.filter(F.col(\"decking_type\").isin(VD_TYPES))\n",
+							"    .withColumn(\"next_vd_key\", F.lead(\"ev_key\").over(w_unit))\n",
+							"    .select(\n",
+							"        F.col(\"gkey\").alias(\"vd_gkey\"), F.col(\"uyv_gkey\").alias(\"vd_uyv_gkey\"), \"unit_id\",\n",
+							"        F.col(\"decking_type\").alias(\"vd_decking_type\"),\n",
+							"        (F.col(\"decking_type\") == \"Vessel Discharge - Twin\").alias(\"is_twin\"),\n",
+							"        F.col(\"event_ts\").alias(\"vd_ts\"), F.col(\"ev_key\").alias(\"vd_key\"), \"next_vd_key\",\n",
+							"        F.col(\"from_pos_slot\").alias(\"vd_from_slot\"),\n",
+							"        F.col(\"to_pos_slot\").alias(\"vd_to_slot\"),\n",
+							"        F.col(\"total_score\").alias(\"vd_total_score\"),\n",
+							"        F.col(\"execution_time\").alias(\"vd_execution_time\"),\n",
+							"        \"Category_Id\", \"Move_Kind\", \"Carrier_Visit_Id\", \"Service_Id\"))\n",
+							"\n",
+							"# User Ctrl-A events\n",
+							"ca = (base.filter(F.col(\"decking_type\") == CA_TYPE)\n",
+							"    .select(\n",
+							"        F.col(\"gkey\").alias(\"ca_gkey\"), F.col(\"uyv_gkey\").alias(\"ca_uyv_gkey\"),\n",
+							"        F.col(\"ev_key\").alias(\"ca_key\"), F.col(\"event_ts\").alias(\"ca_ts\"),\n",
+							"        F.col(\"to_pos_slot\").alias(\"ca_to_slot\"),\n",
+							"        F.col(\"from_pos_loctype\").alias(\"ca_from_loctype\"),\n",
+							"        F.regexp_extract(\"node_id\", r\"\\{(.*)\\}\", 1).alias(\"ca_user\"),\n",
+							"        (F.col(\"to_pos_slot\") == FAILED).alias(\"ca_failed\")))\n",
+							""
+						],
+						"outputs": [],
+						"execution_count": 2
+					},
+					{
+						"cell_type": "code",
+						"metadata": {},
+						"source": [
+							"# Ctrl-A rows after the discharge row and before the next discharge row of the same unit\n",
+							"j = vd.join(ca,\n",
+							"    (F.col(\"vd_uyv_gkey\") == F.col(\"ca_uyv_gkey\"))\n",
+							"    & (F.col(\"ca_key\") > F.col(\"vd_key\"))\n",
+							"    & (F.col(\"next_vd_key\").isNull() | (F.col(\"ca_key\") < F.col(\"next_vd_key\"))),\n",
+							"    \"left\")\n",
+							"\n",
+							"valid = F.when(~F.col(\"ca_failed\"),\n",
+							"               F.struct(\"ca_ts\", \"ca_gkey\", \"ca_to_slot\", \"ca_user\", \"ca_from_loctype\"))\n",
+							"\n",
+							"agg = (j.groupBy(\"vd_gkey\").agg(\n",
+							"        F.count(\"ca_gkey\").alias(\"ca_attempts\"),\n",
+							"        F.sum(F.col(\"ca_failed\").cast(\"int\")).alias(\"ca_failed_attempts\"),\n",
+							"        F.min(valid).alias(\"first_ca\"),     # earliest successful Ctrl-A\n",
+							"        F.max(valid).alias(\"last_ca\")))     # latest successful Ctrl-A\n",
+							"\n",
+							"result = (vd.drop(\"vd_key\", \"next_vd_key\")\n",
+							"    .join(agg, \"vd_gkey\", \"left\")\n",
+							"    .withColumnRenamed(\"vd_uyv_gkey\", \"uyv_gkey\")\n",
+							"    .withColumn(\"ca_first_ts\",   F.col(\"first_ca.ca_ts\"))\n",
+							"    .withColumn(\"ca_first_slot\", F.col(\"first_ca.ca_to_slot\"))\n",
+							"    .withColumn(\"ca_first_user\", F.col(\"first_ca.ca_user\"))\n",
+							"    .withColumn(\"ca_from_loctype\", F.col(\"first_ca.ca_from_loctype\"))\n",
+							"    .withColumn(\"ca_final_slot\", F.col(\"last_ca.ca_to_slot\"))\n",
+							"    .withColumn(\"slot_changed\",       F.coalesce(F.col(\"ca_first_slot\") != F.col(\"vd_to_slot\"), F.lit(False)))\n",
+							"    .withColumn(\"final_slot_changed\", F.coalesce(F.col(\"ca_final_slot\") != F.col(\"vd_to_slot\"), F.lit(False)))\n",
+							"    .withColumn(\"minutes_to_change\", (F.unix_timestamp(\"ca_first_ts\") - F.unix_timestamp(\"vd_ts\")) / 60)\n",
+							"    .withColumn(\"change_status\",\n",
+							"        F.when(F.col(\"ca_attempts\") == 0, \"No Ctrl-A after\")\n",
+							"         .when(F.col(\"first_ca\").isNull(), \"Ctrl-A failed to deck only\")\n",
+							"         .when(F.col(\"slot_changed\"), \"Slot changed by Ctrl-A\")\n",
+							"         .otherwise(\"Ctrl-A, same slot\"))\n",
+							"    .withColumn(\"vd_date\", F.to_date(\"vd_ts\"))\n",
+							"    .drop(\"first_ca\", \"last_ca\"))\n",
+							""
+						],
+						"outputs": [],
+						"execution_count": 3
+					},
+					{
+						"cell_type": "code",
+						"metadata": {
+							"collapsed": false
+						},
+						"source": [
+							"(result.write.format(\"delta\").mode(\"overwrite\")\n",
+							"    .option(\"overwriteSchema\", \"true\").save(TARGET_PATH))\n",
+							"\n",
+							"display(spark.read.format(\"delta\").load(TARGET_PATH)\n",
+							"    .groupBy(\"vd_decking_type\", \"change_status\")\n",
+							"    .agg(F.count(\"*\").alias(\"cases\"), F.countDistinct(\"uyv_gkey\").alias(\"units\")))\n",
+							""
+						],
+						"outputs": [],
+						"execution_count": 4
+					}
+				]
+			},
+			"dependsOn": []
 		}
 	]
 }
