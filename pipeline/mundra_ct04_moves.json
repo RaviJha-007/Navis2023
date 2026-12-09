@@ -47,7 +47,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"dataflow": {
-						"referenceName": "Dual Cycling_mundra_ct04",
+						"referenceName": "Dual Cycling_mundra_ct04_old",
 						"type": "DataFlowReference"
 					},
 					"compute": {
