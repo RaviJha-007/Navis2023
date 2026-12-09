@@ -3,7 +3,7 @@
 	"properties": {
 		"activities": [
 			{
-				"name": "MoveSrc_CGSA",
+				"name": "MoveSrc_cgsa_new",
 				"type": "ExecuteDataFlow",
 				"dependsOn": [],
 				"policy": {
@@ -16,7 +16,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"dataflow": {
-						"referenceName": "MoveSrc_cgsa",
+						"referenceName": "MoveSrc_cgsa_new",
 						"type": "DataFlowReference"
 					},
 					"compute": {
@@ -31,7 +31,7 @@
 				"type": "ExecuteDataFlow",
 				"dependsOn": [
 					{
-						"activity": "MoveSrc_CGSA",
+						"activity": "MoveSrc_cgsa_new",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -62,7 +62,7 @@
 				"type": "ExecuteDataFlow",
 				"dependsOn": [
 					{
-						"activity": "MoveSrc_CGSA",
+						"activity": "MoveSrc_cgsa_new",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -93,7 +93,7 @@
 				"type": "ExecuteDataFlow",
 				"dependsOn": [
 					{
-						"activity": "MoveSrc_CGSA",
+						"activity": "MoveSrc_cgsa_new",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -124,7 +124,7 @@
 				"type": "ExecuteDataFlow",
 				"dependsOn": [
 					{
-						"activity": "MoveSrc_CGSA",
+						"activity": "MoveSrc_cgsa_new",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -274,7 +274,7 @@
 						]
 					},
 					{
-						"activity": "MoveSrc_CGSA",
+						"activity": "MoveSrc_cgsa_new",
 						"dependencyConditions": [
 							"Succeeded"
 						]
@@ -305,7 +305,7 @@
 				"type": "ExecuteDataFlow",
 				"dependsOn": [
 					{
-						"activity": "MoveSrc_CGSA",
+						"activity": "MoveSrc_cgsa_new",
 						"dependencyConditions": [
 							"Succeeded"
 						]
