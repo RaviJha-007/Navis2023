@@ -489,6 +489,39 @@
 						"referenceName": "DLVR_Rehandles_Moves_GC_Malta",
 						"type": "NotebookReference"
 					},
+					"snapshot": true,
+					"conf": {
+						"spark.dynamicAllocation.enabled": null,
+						"spark.dynamicAllocation.minExecutors": null,
+						"spark.dynamicAllocation.maxExecutors": null
+					},
+					"numExecutors": null
+				}
+			},
+			{
+				"name": "FLD updated",
+				"type": "SynapseNotebook",
+				"dependsOn": [
+					{
+						"activity": "Decking_malta",
+						"dependencyConditions": [
+							"Succeeded"
+						]
+					}
+				],
+				"policy": {
+					"timeout": "0.12:00:00",
+					"retry": 0,
+					"retryIntervalInSeconds": 30,
+					"secureOutput": false,
+					"secureInput": false
+				},
+				"userProperties": [],
+				"typeProperties": {
+					"notebook": {
+						"referenceName": "Malta_Decking_upd",
+						"type": "NotebookReference"
+					},
 					"snapshot": true
 				}
 			}
