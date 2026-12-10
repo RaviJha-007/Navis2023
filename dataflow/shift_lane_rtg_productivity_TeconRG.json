@@ -618,6 +618,7 @@
 				"     format: 'delta',",
 				"     fileSystem: ($Customer),",
 				"     folderPath: 'gold/shift_rtg_productivity',",
+				"     deltaTruncate: true,",
 				"     mergeSchema: false,",
 				"     autoCompact: false,",
 				"     optimizedWrite: false,",
