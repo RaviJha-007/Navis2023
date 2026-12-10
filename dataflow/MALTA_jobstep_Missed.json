@@ -1,5 +1,5 @@
 {
-	"name": "MALTA_jobstep_Missed_copy1",
+	"name": "MALTA_jobstep_Missed",
 	"properties": {
 		"type": "MappingDataFlow",
 		"typeProperties": {
@@ -133,8 +133,7 @@
 				"     eventTypeDescription_nxt = lead(eventTypeDescription),",
 				"          eventTypeDescription_lag = lag(eventTypeDescription),",
 				"          Qc_nxt = lead(powName),",
-				"          Qc_lag = lag(powName)\r",
-				",",
+				"          Qc_lag = lag(powName),",
 				"          Vessel_nxt = lead(Vessel),",
 				"          Vessel_lag = lag(Vessel)) ~> window1",
 				"window1 derive(jobStep = iif(eventTypeDescription == 'TVDR',\r",
@@ -159,12 +158,10 @@
 				"),",
 				"          operatorName = regexReplace(operatorName, `[^a-zA-Z0-9]`, ''),",
 				"          Block = left(split(locSlot, \".\")[1], 2),",
-				"          {Vessel Violation} = \r",
-				"    iif(eventTypeDescription == 'TYDR',\r",
+				"          {Vessel Violation} = iif(eventTypeDescription == 'TYDR',\r",
 				"        iif(Vessel == Vessel_lag , 0, 1),\r",
 				"        toInteger(null())\r",
-				"    )\r",
-				") ~> derivedColumn1",
+				"    )) ~> derivedColumn1",
 				"select1 alterRow(upsertIf(true())) ~> AlterRow1",
 				"derivedColumn1, filter2 join(operatorName == USER_ID,",
 				"     joinType:'left',",
