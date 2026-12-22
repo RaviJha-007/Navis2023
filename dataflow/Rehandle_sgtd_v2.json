@@ -1,0 +1,47 @@
+{
+	"name": "Rehandle_sgtd_v2",
+	"properties": {
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"linkedService": {
+						"referenceName": "linkedService1",
+						"type": "LinkedServiceReference"
+					},
+					"name": "MoveHistory"
+				}
+			],
+			"sinks": [
+				{
+					"linkedService": {
+						"referenceName": "linkedService2",
+						"type": "LinkedServiceReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "DataTypeConversion"
+				},
+				{
+					"name": "Aggregate1"
+				},
+				{
+					"name": "Select1"
+				},
+				{
+					"name": "AlterRow1"
+				},
+				{
+					"name": "Select2"
+				},
+				{
+					"name": "filter1"
+				}
+			],
+			"script": "source(output(\n\t\tEVENT_GKEY as long,\n\t\tUNIT_VISIT_GKEY as long,\n\t\tCONTAINER_NBR as string,\n\t\tMOVE_KIND as string,\n\t\tEVENT_TYPE_ID as string,\n\t\tPUT_TIME as timestamp,\n\t\tDISPATCH_TIME as timestamp,\n\t\tFETCH_TIME as timestamp,\n\t\tCARRY_COMPLETE_TIME as timestamp,\n\t\tFROM_POSITION as string,\n\t\tTO_POSITION as string,\n\t\tUNLADEN_DISTANCE as short,\n\t\tLADEN_DISTANCE as short,\n\t\tREHANDLES as short,\n\t\tCATEGORY as string,\n\t\tFREIGHT_KIND as string,\n\t\tGROSS_WEIGHT_KG as short,\n\t\tVGM_KG as short,\n\t\tEQUIPMENT_TYPE as string,\n\t\tEQUIPMENT_CLASS_ISO as string,\n\t\tPOD as string,\n\t\tPOL as string,\n\t\tDECK_LOGIC as string,\n\t\tWEIGHT_LOGIC as string,\n\t\tUSRE as string,\n\t\tUSRF as boolean,\n\t\tARRIVAL_POSITION_LOCATION_TYPE as string,\n\t\tINBOUND_CARRIER_MODE as string,\n\t\tARRIVAL_MODE_PRELIMINARY as string,\n\t\tINBOUND_CARRIER_VISIT as string,\n\t\tINBOUND_SERVICE as string,\n\t\tOUTBOUND_CARRIER_VISIT as string,\n\t\tOUTBOUND_SERVICE as string,\n\t\tSECTION_FACTOR as string,\n\t\tSTACKING_FACTOR as string,\n\t\tSPECIAL_STOW_1 as string,\n\t\tSPECIAL_STOW_2 as string,\n\t\tSPECIAL_STOW_3 as string,\n\t\tIMDG_CODE as double,\n\t\tHAZARD_UN_NUMBERS as short,\n\t\tHAZARDOUS as boolean,\n\t\tREQUIRES_POWER as boolean,\n\t\tOOG as boolean,\n\t\tFETCH_CHE_GKEY as integer,\n\t\tCARRY_CHE_GKEY as integer,\n\t\tPUT_CHE_GKEY as integer,\n\t\tDISCHARGE_TIME as timestamp,\n\t\tCARRY_DISPATCH_TIME as timestamp,\n\t\tCARRY_FETCH_READY_TIME as timestamp,\n\t\tCARRY_PUT_READY_TIME as timestamp,\n\t\tTWIN_FETCH_RAW as boolean,\n\t\tTWIN_CARRY_RAW as boolean,\n\t\tTWIN_PUT_RAW as boolean,\n\t\tRESTOW_REASON as string,\n\t\tPOW as string,\n\t\tBERTH as string,\n\t\tMOVE_CARRIER_VISIT_GKEY as long,\n\t\tLINE_OPERATOR as string,\n\t\tFETCH_CHE_ID as short,\n\t\tFETCH_CHE_KIND as string,\n\t\tFETCH_CHE_OPERATOR_ID as string,\n\t\tCARRY_CHE_ID as short,\n\t\tCARRY_CHE_KIND as string,\n\t\tCARRY_CHE_OPERATOR_ID as string,\n\t\tPUT_CHE_ID as short,\n\t\tPUT_CHE_KIND as string,\n\t\tPUT_CHE_OPERATOR_ID as string,\n\t\tYear as integer,\n\t\tMonth as integer,\n\t\tWeek as integer\n\t),\n\tallowSchemaDrift: true,\n\tvalidateSchema: true,\n\tinferDriftedColumnTypes: true,\n\tignoreNoFilesFound: false,\n\tmoveFiles: ['bronze/moves/load','bronze/moves/archive'],\n\tformat: 'delta',\n\tfileSystem: 'sgtd',\n\tfolderPath: 'silver/moves_v2',\n\tdateFormats: ['dd-MM-yyyy'],\n\ttimestampFormats: ['yyyy-MM-dd\\'T\\'HH:mm:ss.SSS\\'Z\\'','yyyy-MM-dd\\'T\\'HH:mm:ss\\'Z\\'']) ~> MoveHistory\nAggregate1 derive(Date = t_put,\n\t\tYear_Week = (Year* 100) + Week) ~> DataTypeConversion\nSelect1 aggregate(groupBy(mve_gkey),\n\teach(match(name!='mve_gkey'), $$ = first($$))) ~> Aggregate1\nMoveHistory select(mapColumn(\n\t\t{Unit Nbr} = CONTAINER_NBR,\n\t\t{Event Type Id} = EVENT_TYPE_ID,\n\t\t{Move Kind} = MOVE_KIND,\n\t\tt_put = PUT_TIME,\n\t\t{Category Id} = CATEGORY,\n\t\t{Freight Kind Id} = FREIGHT_KIND,\n\t\tmve_gkey = EVENT_GKEY,\n\t\tYear,\n\t\tMonth,\n\t\tWeek\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select1\nSelect2 alterRow(upsertIf(true())) ~> AlterRow1\nfilter1 select(mapColumn(\n\t\teach(match(true()),\n\t\t\tregexReplace($$,' ','_') = $$)\n\t),\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true) ~> Select2\nDataTypeConversion filter(!isNull(mve_gkey) && !isNull(t_put) && !isNull({Unit Nbr})) ~> filter1\nAlterRow1 sink(allowSchemaDrift: true,\n\tvalidateSchema: false,\n\tformat: 'delta',\n\tfileSystem: 'sgtd',\n\tfolderPath: 'gold/rehandle',\n\tmergeSchema: false,\n\tautoCompact: true,\n\toptimizedWrite: true,\n\tvacuum: 0,\n\tdeletable: false,\n\tinsertable: false,\n\tupdateable: false,\n\tupsertable: true,\n\tkeys:['mve_gkey'],\n\tumask: 0777,\n\tpreCommands: [],\n\tpostCommands: [],\n\tskipDuplicateMapInputs: true,\n\tskipDuplicateMapOutputs: true,\n\tmapColumn(\n\t\tmve_gkey,\n\t\tUnit_Nbr,\n\t\tEvent_Type_Id,\n\t\tMove_Kind,\n\t\tt_put,\n\t\tCategory_Id,\n\t\tFreight_Kind_Id,\n\t\tDate,\n\t\tYear_Week,\n\t\tYear,\n\t\tMonth,\n\t\tWeek\n\t),\n\tpartitionBy('key',\n\t\t0,\n\t\tYear,\n\t\tMonth,\n\t\tWeek\n\t)) ~> sink1"
+		}
+	}
+}
